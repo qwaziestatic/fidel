@@ -1,0 +1,26 @@
+# Local planning notes (not part of the repo)
+PLAN.md
+PROGRESS.md
+
+# Data: downloads, indexes, embeddings, caches
+data/
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

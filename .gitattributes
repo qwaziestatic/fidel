@@ -1,0 +1,8 @@
+# Linux containers break on CRLF: force LF for scripts, code and config.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+Dockerfile text eol=lf
+Dockerfile.* text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
