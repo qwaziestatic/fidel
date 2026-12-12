@@ -1,0 +1,26 @@
+{
+  "dataset": "rasyosef/amharic-passage-retrieval-dataset",
+  "revision": "3ef7092c24f5494b79b09e0264b73528044c1c03",
+  "split": {
+    "test_size": 0.1,
+    "seed": 16,
+    "stratify_by_column": "category"
+  },
+  "source": "kidist-amde/amharic-ir-benchmarks, baselines/embedding_models/*/*_training.ipynb",
+  "rows": 44708,
+  "train": 40237,
+  "test": 4471,
+  "test_ids_sha256": "aa419965bd31c2f5f3fd79d9167ebd1e625e60d73da133c145149ad2aa429076",
+  "test_categories": {
+    "ሀገር አቀፍ ዜና": 1797,
+    "ስፖርት": 905,
+    "ፖለቲካ": 860,
+    "ዓለም አቀፍ ዜና": 520,
+    "ቢዝነስ": 353,
+    "መዝናኛ": 36
+  },
+  "verified_against_model_cards": [
+    "rasyosef/roberta-amharic-text-embedding-base",
+    "rasyosef/roberta-amharic-text-embedding-medium"
+  ]
+}

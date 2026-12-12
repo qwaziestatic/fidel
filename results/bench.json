@@ -1,0 +1,32 @@
+{
+  "rows": [
+    {
+      "name": "bm25",
+      "model": "bm25",
+      "settings": {
+        "library": "bm25s 0.3.17",
+        "k1": 1.5,
+        "b": 0.75,
+        "fold_homophones": true,
+        "fold_fourth_order": false,
+        "normalize_text": true
+      },
+      "metrics": {
+        "mrr@10": 0.6755966138039505,
+        "ndcg@10": 0.7063893997130914,
+        "recall@10": 0.8025050324312234,
+        "recall@50": 0.874748378438828,
+        "recall@100": 0.9027063296801611
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "timing": {
+        "index_seconds": 207.9,
+        "search_seconds": 12.7,
+        "vocabulary": 449073
+      },
+      "date": "2026-12-12",
+      "commit": "1e94a2a-dirty"
+    }
+  ]
+}
