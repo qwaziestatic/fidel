@@ -21,12 +21,12 @@
       "n_queries": 4471,
       "n_corpus": 44708,
       "timing": {
-        "index_seconds": 207.9,
-        "search_seconds": 12.7,
+        "index_seconds": 93.4,
+        "search_seconds": 5.8,
         "vocabulary": 449073
       },
       "date": "2026-12-12",
-      "commit": "1e94a2a-dirty"
+      "commit": "004fb8f"
     }
   ]
 }

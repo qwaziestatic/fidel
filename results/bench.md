@@ -8,7 +8,7 @@ searches all 44,708 passages.
 
 | Config | Model | Settings | mrr@10 | ndcg@10 | recall@10 | recall@50 | recall@100 | Queries | Passages | Date | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| bm25 | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=True, fold_fourth_order=False, normalize_text=True | 0.676 | 0.706 | 0.803 | 0.875 | 0.903 | 4,471 | 44,708 | 2026-12-12 | 1e94a2a-dirty |
+| bm25 | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=True, fold_fourth_order=False, normalize_text=True | 0.676 | 0.706 | 0.803 | 0.875 | 0.903 | 4,471 | 44,708 | 2026-12-12 | 004fb8f |
 
 ## Compared with the published numbers
 
