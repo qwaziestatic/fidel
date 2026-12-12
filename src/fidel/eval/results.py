@@ -53,19 +53,23 @@ PUBLISHED_CAVEATS = {
 }
 
 
-def git_commit() -> str:
-    """Short commit hash, with -dirty if the working tree has uncommitted changes."""
+def git_commit(root: Path = ROOT) -> str:
+    """Short commit hash, with -dirty if tracked files have uncommitted changes.
+
+    Changes under results/ are ignored: they are what these scripts write, so counting them
+    would mark every row after the first one of a session as dirty.
+    """
     try:
         commit = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
-            cwd=ROOT,
+            cwd=root,
             capture_output=True,
             text=True,
             check=True,
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
-            cwd=ROOT,
+            ["git", "status", "--porcelain", "--untracked-files=no", "--", ".", ":!results"],
+            cwd=root,
             capture_output=True,
             text=True,
             check=True,

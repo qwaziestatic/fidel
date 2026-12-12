@@ -1,4 +1,7 @@
 import json
+import subprocess
+
+import pytest
 
 from fidel.eval import results
 
@@ -44,3 +47,37 @@ def test_record_replaces_rows_with_the_same_name(tmp_path):
     assert [r["name"] for r in rows] == ["b", "a"]
     assert rows[1]["settings"] == {"k1": 2.0}
     assert "Compared with the published" not in md_path.read_text(encoding="utf-8")
+
+
+def _git(repo, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture
+def repo(tmp_path):
+    (tmp_path / "results").mkdir()
+    (tmp_path / "code.py").write_text("x = 1\n")
+    (tmp_path / "results" / "bench.json").write_text("{}\n")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-q", "-m", "init")
+    return tmp_path
+
+
+def test_git_commit_is_clean_on_a_fresh_commit(repo):
+    assert not results.git_commit(repo).endswith("-dirty")
+
+
+def test_git_commit_ignores_changes_under_results(repo):
+    (repo / "results" / "bench.json").write_text('{"rows": []}\n')
+    assert not results.git_commit(repo).endswith("-dirty")
+
+
+def test_git_commit_flags_changed_code(repo):
+    (repo / "code.py").write_text("x = 2\n")
+    assert results.git_commit(repo).endswith("-dirty")
