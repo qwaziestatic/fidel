@@ -99,3 +99,15 @@ def test_evaluate_default_metric_names():
 def test_evaluate_rejects_unknown_metrics(bad):
     with pytest.raises(ValueError):
         evaluate({"q": ["a"]}, {"q": {"a"}}, [bad])
+
+
+def test_per_query_lists_each_query_in_qrels_order():
+    from fidel.eval.metrics import per_query
+
+    run = {"q1": ["a", "b"], "q2": ["x", "y"]}
+    qrels = {"q2": {"y"}, "q1": {"a"}, "q3": {"z"}}
+    assert per_query(run, qrels, "mrr@10") == pytest.approx([0.5, 1.0, 0.0])
+    # The mean of per_query equals evaluate().
+    assert sum(per_query(run, qrels, "recall@1")) / 3 == pytest.approx(
+        evaluate(run, qrels, ["recall@1"])["recall@1"]
+    )

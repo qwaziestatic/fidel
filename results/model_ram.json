@@ -1,0 +1,27 @@
+{
+  "rows": [
+    {
+      "model": "(libraries only: torch + sentence-transformers)",
+      "after_imports_mb": 432.9,
+      "peak_ram_mb": 432.9
+    },
+    {
+      "model": "rasyosef/roberta-amharic-text-embedding-base",
+      "after_imports_mb": 433.5,
+      "params_millions": 110.6,
+      "peak_ram_mb": 928.7
+    },
+    {
+      "model": "rasyosef/roberta-amharic-text-embedding-medium",
+      "after_imports_mb": 431.9,
+      "params_millions": 42.1,
+      "peak_ram_mb": 679.2
+    }
+  ],
+  "vector_mb_float32": {
+    "768": 131.0,
+    "512": 87.3,
+    "256": 43.7
+  },
+  "commit": "e336ec8-dirty"
+}

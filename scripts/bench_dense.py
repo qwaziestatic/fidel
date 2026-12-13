@@ -13,6 +13,7 @@ passages.npy made on a GPU (notebooks/encode_bench.ipynb) is picked up from the 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -23,6 +24,7 @@ import numpy as np
 from fidel.eval.bench import (
     DATASET_REVISION,
     EMB_DIR,
+    TEST_IDS_PATH,
     TOP_K,
     Benchmark,
     load_benchmark,
@@ -51,6 +53,30 @@ def model_revision(model: str) -> str:
         return HfApi().model_info(model).sha or "unknown"
     except Exception:
         return "unknown"
+
+
+PROMPTED_FILE = "queries-prompted.npy"
+
+
+def read_meta(directory: Path) -> dict | None:
+    path = directory / "meta.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def precomputed_queries(directory: Path, stored: dict | None, prefix: str) -> Path | None:
+    """The query embeddings file made with exactly this prompt, for exactly our test split."""
+    if not stored or "query_files" not in stored:
+        return None
+    expected = hashlib.sha256(TEST_IDS_PATH.read_bytes()).hexdigest()
+    if stored.get("test_ids_sha256") != expected:
+        raise SystemExit(
+            f"{directory / 'meta.json'}: query embeddings were made for a different test split "
+            f"(sha256 {stored.get('test_ids_sha256')}, ours {expected})"
+        )
+    for name, prompt in stored["query_files"].items():
+        if prompt == prefix and (directory / name).exists():
+            return directory / name
+    return None
 
 
 def cache_dir(model: str) -> Path:
@@ -118,6 +144,13 @@ def main() -> None:
     parser.add_argument("--dim", type=int, help="truncate embeddings to the first N values")
     parser.add_argument("--max-seq-length", type=int, help="override the model's max length")
     parser.add_argument("--query-prefix", default="", help="text put before every query")
+    parser.add_argument(
+        "--query-set",
+        choices=["plain", "prompted"],
+        default="plain",
+        help="precomputed queries to use: plain = queries.npy, prompted = queries-prompted.npy "
+        "(its prompt is read from meta.json)",
+    )
     parser.add_argument("--passage-prefix", default="", help="text put before every passage")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--limit", type=int, help="first N test queries, small corpus; no results")
@@ -128,23 +161,45 @@ def main() -> None:
     parser.add_argument("--note", help="note shown under the results table")
     args = parser.parse_args()
 
-    from sentence_transformers import SentenceTransformer
-
     bench = load_benchmark(limit=args.limit)
     print(bench.describe())
-    model = SentenceTransformer(args.model, device=args.device)
-    if args.max_seq_length:
-        model.max_seq_length = args.max_seq_length
+    directory = cache_dir(args.model)
+    stored = read_meta(directory)
+    if args.query_set == "prompted":
+        prompt = (stored or {}).get("query_files", {}).get(PROMPTED_FILE)
+        if prompt is None:
+            raise SystemExit(f"--query-set prompted needs {PROMPTED_FILE} listed in meta.json")
+        if args.query_prefix and args.query_prefix != prompt:
+            raise SystemExit("--query-prefix differs from the prompt in meta.json")
+        args.query_prefix = prompt
+    query_file = precomputed_queries(directory, stored, args.query_prefix)
+    use_model = (
+        bench.limited
+        or args.encode_only
+        or query_file is None
+        or not (directory / "passages.npy").exists()
+    )
+
+    model = None
+    if use_model:
+        from sentence_transformers import SentenceTransformer
+
+        model = SentenceTransformer(args.model, device=args.device)
+        if args.max_seq_length:
+            model.max_seq_length = args.max_seq_length
+        max_seq_length = model.max_seq_length
+    else:
+        max_seq_length = args.max_seq_length or stored["max_seq_length"]
     meta = {
         "model": args.model,
         "model_revision": model_revision(args.model),
         "dataset_revision": DATASET_REVISION,
-        "max_seq_length": model.max_seq_length,
+        "max_seq_length": max_seq_length,
         "n_passages": len(bench.corpus),
         "passage_prefix": args.passage_prefix,
         "normalized": True,
     }
-    print(f"model {args.model} @ {meta['model_revision'][:7]}, max length {model.max_seq_length}")
+    print(f"model {args.model} @ {meta['model_revision'][:7]}, max length {max_seq_length}")
 
     started = time.perf_counter()
     if bench.limited:
@@ -160,9 +215,20 @@ def main() -> None:
         return
 
     passages = truncate(passages, args.dim)
-    started = time.perf_counter()
-    queries = truncate(encode(model, bench.queries, args.batch_size, args.query_prefix), args.dim)
-    timing["query_encode_seconds"] = round(time.perf_counter() - started, 1)
+    if query_file is not None and not bench.limited:
+        queries = np.load(query_file)
+        if queries.shape[0] != len(bench.query_ids):
+            raise SystemExit(
+                f"{query_file} has {queries.shape[0]} rows, expected {len(bench.query_ids)}"
+            )
+        print(f"using precomputed {query_file}")
+        timing["query_embeddings"] = f"precomputed {query_file.name}"
+        queries = truncate(queries, args.dim)
+    else:
+        started = time.perf_counter()
+        encoded = encode(model, bench.queries, args.batch_size, args.query_prefix)
+        queries = truncate(encoded, args.dim)
+        timing["query_encode_seconds"] = round(time.perf_counter() - started, 1)
     indices, scores = search(queries, passages, TOP_K)
     metrics = evaluate(run_from_indices(bench, indices), bench.qrels)
     print("\n" + "  ".join(f"{k} {v:.4f}" for k, v in metrics.items()))
@@ -181,7 +247,7 @@ def main() -> None:
             "model": args.model,
             "settings": {
                 "dim": passages.shape[1],
-                "max_seq_length": model.max_seq_length,
+                "max_seq_length": max_seq_length,
                 "query_prefix": args.query_prefix or "none",
                 "passage_prefix": args.passage_prefix or "none",
             },

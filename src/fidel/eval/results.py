@@ -146,8 +146,22 @@ def record(
     )
 
 
+def _cell(value) -> str:
+    """Text safe inside a markdown table cell (prompts can hold newlines)."""
+    return str(value).replace("\n", "\\n").replace("|", "\\|")
+
+
 def _settings(settings: dict) -> str:
-    return ", ".join(f"{k}={v}" for k, v in settings.items()) or "-"
+    return ", ".join(f"{k}={_cell(v)}" for k, v in settings.items()) or "-"
+
+
+#: The metric the significance test is run on (the paper's headline metric).
+SIG_METRIC = "mrr@10"
+
+
+def _dagger(row: dict) -> str:
+    sig = row.get("significance")
+    return " †" if sig and sig["significant"] else ""
 
 
 def _cost(row: dict, key: str, fmt: str) -> str:
@@ -175,7 +189,8 @@ def render_markdown(rows: list[dict], learned_path: Path | None = None) -> str:
         "(dense: encoding 200 benchmark passages with the model; BM25: tokenizing + indexing",
         "during the full build; hybrid: both). Single runs on a laptop: treat small latency",
         "differences as noise.",
-        "– = not measured yet.",
+        "– = not measured yet. † = MRR@10 differs significantly from the baseline (see",
+        "Significance).",
         "",
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),
@@ -183,7 +198,7 @@ def render_markdown(rows: list[dict], learned_path: Path | None = None) -> str:
     for r in rows:
         cells = [
             r["name"],
-            *(f"{r['metrics'][m]:.3f}" for m in metrics),
+            *(f"{r['metrics'][m]:.3f}" + (_dagger(r) if m == SIG_METRIC else "") for m in metrics),
             _cost(r, "p50_ms", ".1f"),
             _cost(r, "p95_ms", ".1f"),
             _cost(r, "peak_ram_mb", ",.0f"),
@@ -237,6 +252,36 @@ def render_markdown(rows: list[dict], learned_path: Path | None = None) -> str:
             lines.append("")
             lines += [f"- **Published {m}**: {PUBLISHED_CAVEATS[m]}" for m in caveats]
 
+    tested = [r for r in rows if r.get("significance")]
+    if tested:
+        sig = tested[0]["significance"]
+        lines += [
+            "",
+            f"## Significance vs {sig['baseline']}",
+            "",
+            f"Per-query {SIG_METRIC} on the same {sig['n_queries']:,} queries (`scripts/"
+            "bench_significance.py`). Δ = row minus baseline. p = two-sided paired t-test, as in",
+            f"the paper (significant at p < 0.05, no multiple-comparison correction). 95% CI ="
+            f" bootstrap over queries ({sig['n_bootstrap']:,} resamples, seed {sig['seed']}).",
+            "Better / worse = queries where the row's reciprocal rank is higher / lower.",
+            "",
+            f"| Config | Δ {SIG_METRIC} | 95% CI | p | Better / worse | Significant |",
+            "|---|---|---|---|---|---|",
+        ]
+        for r in tested:
+            g = r["significance"]
+            low, high = g["ci95"]
+            p_text = f"{g['p']:.2g}" if g["p"] >= 1e-4 else "<1e-4"
+            cells = [
+                r["name"],
+                f"{g['diff']:+.4f}",
+                f"[{low:+.4f}, {high:+.4f}]",
+                p_text,
+                f"{g['better']:,} / {g['worse']:,}",
+                "yes †" if g["significant"] else "no",
+            ]
+            lines.append("| " + " | ".join(cells) + " |")
+
     notes = [r for r in rows if r.get("note")]
     if notes:
         lines += ["", "## Notes", ""]
@@ -247,15 +292,23 @@ def render_markdown(rows: list[dict], learned_path: Path | None = None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def record_cost(name: str, cost: dict, json_path: Path = BENCH_JSON, md_path: Path = BENCH_MD):
-    """Attach latency / RAM / speed measurements to an existing row, then re-render."""
+def update_rows(
+    updates: dict[str, dict], json_path: Path = BENCH_JSON, md_path: Path = BENCH_MD
+) -> None:
+    """Merge fields into existing rows (``{name: {field: value}}``), then re-render.
+
+    A dict value is merged into the row's existing dict for that field (cost measurements
+    add up); anything else replaces it.
+    """
     rows = load_rows(json_path)
-    for r in rows:
-        if r["name"] == name:
-            r["cost"] = {**r.get("cost", {}), **cost}
-            break
-    else:
-        raise SystemExit(f"no row named {name!r} in {json_path}: run its bench script first")
+    by_name = {r["name"]: r for r in rows}
+    for name, fields in updates.items():
+        if name not in by_name:
+            raise SystemExit(f"no row named {name!r} in {json_path}: run its bench script first")
+        for field, value in fields.items():
+            old = by_name[name].get(field)
+            merge = isinstance(value, dict) and isinstance(old, dict) and field == "cost"
+            by_name[name][field] = {**old, **value} if merge else value
     json_path.write_text(
         json.dumps({"rows": rows}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
@@ -264,3 +317,8 @@ def record_cost(name: str, cost: dict, json_path: Path = BENCH_JSON, md_path: Pa
     md_path.write_text(
         render_markdown(rows, md_path.with_name(LEARNED_MD.name)), encoding="utf-8", newline="\n"
     )
+
+
+def record_cost(name: str, cost: dict, json_path: Path = BENCH_JSON, md_path: Path = BENCH_MD):
+    """Attach latency / RAM / speed measurements to an existing row, then re-render."""
+    update_rows({name: {"cost": cost}}, json_path, md_path)

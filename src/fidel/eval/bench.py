@@ -151,3 +151,26 @@ def load_run(name: str) -> tuple[list[int], list[list[tuple[int, float]]]]:
         for ids, scores in zip(data["passage_ids"], data["scores"], strict=True)
     ]
     return data["query_ids"].tolist(), hits
+
+
+def save_hits(name: str, query_ids: list[int], hits: list[list[tuple[int, float]]], k: int = TOP_K):
+    """Save (passage id, score) lists, best first, in the same format as :func:`save_run`."""
+    import numpy as np
+
+    ids = np.full((len(query_ids), k), -1, dtype=np.int32)
+    scores = np.zeros((len(query_ids), k), dtype=np.float32)
+    for row, query_hits in enumerate(hits):
+        for col, (pid, score) in enumerate(query_hits[:k]):
+            ids[row, col], scores[row, col] = pid, score
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RUNS_DIR / f"{safe_name(name)}.npz"
+    np.savez_compressed(path, query_ids=np.asarray(query_ids), passage_ids=ids, scores=scores)
+    return path
+
+
+def load_run_dict(name: str) -> dict[int, list[int]]:
+    """A saved run as query id -> ranked passage ids."""
+    query_ids, hits = load_run(name)
+    return {
+        qid: [pid for pid, _ in query_hits] for qid, query_hits in zip(query_ids, hits, strict=True)
+    }

@@ -13,18 +13,21 @@ answering those queries; CPU passages/s = passages indexed per second on CPU
 (dense: encoding 200 benchmark passages with the model; BM25: tokenizing + indexing
 during the full build; hybrid: both). Single runs on a laptop: treat small latency
 differences as noise.
-– = not measured yet.
+– = not measured yet. † = MRR@10 differs significantly from the baseline (see
+Significance).
 
 | Config | mrr@10 | ndcg@10 | recall@10 | recall@50 | recall@100 | p50 ms | p95 ms | Peak RAM MB | CPU passages/s | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|
-| bm25 | 0.676 | 0.706 | 0.803 | 0.875 | 0.903 | 0.7 | 2.6 | 199 | 727.0 | 0cf7a28-dirty |
-| bm25:no-fold | 0.683 | 0.713 | 0.808 | 0.876 | 0.904 | 0.5 | 2.2 | 201 | 627.9 | 0cf7a28-dirty |
-| bm25:fourth-order | 0.673 | 0.703 | 0.799 | 0.875 | 0.903 | 0.9 | 3.8 | 198 | 635.1 | 0cf7a28-dirty |
-| bm25:no-normalize | 0.682 | 0.712 | 0.807 | 0.875 | 0.903 | 0.7 | 2.6 | 201 | 1049.5 | 0cf7a28-dirty |
+| bm25 | 0.676 † | 0.706 | 0.803 | 0.875 | 0.903 | 0.7 | 2.6 | 199 | 727.0 | 0cf7a28-dirty |
+| bm25:no-fold | 0.683 † | 0.713 | 0.808 | 0.876 | 0.904 | 0.5 | 2.2 | 201 | 627.9 | 0cf7a28-dirty |
+| bm25:fourth-order | 0.673 † | 0.703 | 0.799 | 0.875 | 0.903 | 0.9 | 3.8 | 198 | 635.1 | 0cf7a28-dirty |
+| bm25:no-normalize | 0.682 † | 0.712 | 0.807 | 0.875 | 0.903 | 0.7 | 2.6 | 201 | 1049.5 | 0cf7a28-dirty |
 | dense:roberta-amharic-text-embedding-base | 0.775 | 0.808 | 0.913 | 0.964 | 0.979 | 58.8 | 70.7 | 1,181 | 1.2 | 0cf7a28-dirty |
-| dense:roberta-amharic-text-embedding-base@256 | 0.769 | 0.802 | 0.907 | 0.962 | 0.975 | 53.9 | 66.5 | 1,094 | 1.2 | 0cf7a28-dirty |
-| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | 0.780 | 0.811 | 0.908 | 0.973 | 0.983 | 59.9 | 72.4 | 1,326 | 1.2 | 0cf7a28-dirty |
-| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | 0.805 | 0.835 | 0.930 | 0.974 | 0.984 | 58.6 | 71.8 | 1,325 | 1.2 | 0cf7a28-dirty |
+| dense:roberta-amharic-text-embedding-base@256 | 0.769 † | 0.802 | 0.907 | 0.962 | 0.975 | 53.9 | 66.5 | 1,094 | 1.2 | 0cf7a28-dirty |
+| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | 0.780 | 0.811 | 0.908 | 0.973 | 0.983 | 63.9 | 80.5 | 1,327 | 1.5 | e336ec8-dirty |
+| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | 0.805 † | 0.835 | 0.930 | 0.974 | 0.984 | 58.5 | 72.5 | 1,326 | 1.5 | e336ec8-dirty |
+| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.782 | 0.812 | 0.909 | 0.973 | 0.983 | 58.8 | 71.0 | 1,328 | 1.5 | e336ec8-dirty |
+| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.806 † | 0.837 | 0.930 | 0.974 | 0.985 | 56.6 | 72.2 | 1,328 | 1.5 | e336ec8-dirty |
 
 ## Settings
 
@@ -38,6 +41,8 @@ differences as noise.
 | dense:roberta-amharic-text-embedding-base@256 | rasyosef/roberta-amharic-text-embedding-base | dim=256, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
 | hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
 | hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
+| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
+| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
 
 ## Compared with the published numbers
 
@@ -51,27 +56,61 @@ Published: https://github.com/kidist-amde/amharic-ir-benchmarks (README and eval
 
 - **Published bm25**: Not comparable, so the BM25 gap is not part of the 'within 0.01' reproduction check. The paper's BM25 notebook (baselines/bm25_retriever/run_bm25.ipynb) searched its own ~49,800-passage collection with a 39,729-query file built by data/prepare_amharic_passage_dataset.ipynb, not this 44,708-passage dataset and its 4,471-query test split. The reproduction check is the dense model against its model card (MRR@10 0.7747).
 
-## What we learned (so far: 8 of 11 rows)
+## Significance vs dense:roberta-amharic-text-embedding-base
 
-Pending: the Amharic medium model and the two multilingual baselines (e5-large-instruct,
-Arctic Embed L v2.0) still need their passages encoded on a GPU. This section will be
-rewritten when their rows are in.
+Per-query mrr@10 on the same 4,471 queries (`scripts/bench_significance.py`). Δ = row minus baseline. p = two-sided paired t-test, as in
+the paper (significant at p < 0.05, no multiple-comparison correction). 95% CI = bootstrap over queries (10,000 resamples, seed 0).
+Better / worse = queries where the row's reciprocal rank is higher / lower.
 
-- **Best configuration: weighted hybrid (BM25 + Amharic base).** MRR@10 0.805 against 0.775
-  for the base model alone (+0.030) and 0.676 for BM25 alone (+0.129); it is also best on
-  nDCG@10 (0.835) and Recall@10 (0.930). Its weights (0.5 / 0.5) were not tuned. The cost
-  over dense alone is about 140 MB more peak RAM (1,325 vs 1,181 MB) for the BM25 index;
-  latency is the same within noise (p50 58.6 vs 58.8 ms), because encoding the query
-  dominates.
-- **RRF (k = 60) helps much less** than the weighted fusion: MRR@10 0.780 (+0.005 over
-  dense), and its Recall@10 (0.908) is below dense alone (0.913).
-- **Base at 256 dims costs little:** MRR@10 0.769 vs 0.775 (−0.006), matching the model
-  card's 256-dim numbers, with about 90 MB less peak RAM (1,094 vs 1,181 MB) and a third of
-  the vector storage.
-- **BM25 is cheap but weaker:** p50 under 1 ms and about 200 MB peak RAM, against about
-  59 ms and 1.2 GB for the dense model; it indexes hundreds of passages per second on CPU,
-  where the dense model encodes 1.2 per second.
-- **Homophone folding hurts BM25 on this news benchmark.** MRR@10 is 0.683 without folding,
-  0.676 with it (−0.008) and 0.673 with fourth-order folding too. Switching all
-  normalization off (0.682) is about the same as no folding. This is one news dataset; it
-  says nothing yet about Amharic Wikipedia, where Step 5's test set will measure it again.
+| Config | Δ mrr@10 | 95% CI | p | Better / worse | Significant |
+|---|---|---|---|---|---|
+| bm25 | -0.0992 | [-0.1111, -0.0868] | <1e-4 | 538 / 1,276 | yes † |
+| bm25:no-fold | -0.0917 | [-0.1037, -0.0794] | <1e-4 | 547 / 1,239 | yes † |
+| bm25:fourth-order | -0.1020 | [-0.1140, -0.0897] | <1e-4 | 534 / 1,289 | yes † |
+| bm25:no-normalize | -0.0927 | [-0.1048, -0.0804] | <1e-4 | 545 / 1,246 | yes † |
+| dense:roberta-amharic-text-embedding-base@256 | -0.0060 | [-0.0097, -0.0023] | 0.0013 | 262 / 384 | yes † |
+| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | +0.0053 | [-0.0037, +0.0144] | 0.25 | 718 / 663 | no |
+| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | +0.0298 | [+0.0217, +0.0382] | <1e-4 | 678 / 587 | yes † |
+| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0069 | [-0.0022, +0.0160] | 0.13 | 721 / 655 | no |
+| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0316 | [+0.0234, +0.0400] | <1e-4 | 680 / 581 | yes † |
+
+## What we learned (so far: 10 of 15 rows)
+
+Pending: the Amharic medium model and the two multilingual baselines (e5-large-instruct and
+Arctic Embed L v2.0, each with and without the model card's query prompt) need their
+embeddings from a GPU. This section will be rewritten when their rows are in.
+
+- **Best configuration: weighted hybrid (BM25 + Amharic base).** MRR@10 0.805 with folded
+  BM25 and 0.806 with unfolded BM25, against 0.775 for the base model alone: +0.030 and
+  +0.032, both significant (paired t-test p < 1e-11; 95% bootstrap intervals
+  [+0.022, +0.038] and [+0.023, +0.040]). Its weights (0.5 / 0.5) were not tuned. The cost
+  over dense alone is about 140 MB more peak RAM (≈1,326 vs 1,181 MB) for the BM25 index;
+  latency is the same within noise, because encoding the query dominates. The 0.002
+  difference between the folded and unfolded BM25 side was not tested and is not a finding.
+- **RRF (k = 60) is not a significant improvement:** MRR@10 +0.005 (folded) and +0.007
+  (unfolded) over dense, with p = 0.25 and 0.13 and intervals that include 0.
+- **Base at 256 dims costs a little, measurably:** MRR@10 0.769 vs 0.775 (−0.006,
+  significant, p = 0.001), matching the model card's 256-dim numbers, for about 90 MB less
+  peak RAM (1,094 vs 1,181 MB).
+- **For a small server, the model matters more than the vector size** (results/model_ram.md).
+  PyTorch and sentence-transformers alone take 433 MB; loading the base model raises that to
+  929 MB (+496 MB), the medium model to 679 MB (+247 MB). The 768-dim vectors for 44,708
+  passages are 131 MB (44 MB at 256 dims). So switching base → medium saves about 250 MB of
+  model memory, while cutting to 256 dims saves about 90 MB. The medium model's quality cost on
+  our split is not measured yet (its row is pending). Vector memory grows with the corpus; these
+  figures are for 44,708 passages.
+- **BM25 alone is cheap but much weaker:** p50 under 1 ms and about 200 MB peak RAM, but
+  MRR@10 0.09–0.10 below the dense model (significant for every BM25 variant).
+- **Homophone folding lowers BM25 on this news benchmark,** and the per-query analysis
+  (results/folding_analysis.md) shows where: folding moved the right passage down for 384 of
+  4,471 queries (8.6%) and up for 111 (2.5%). Among the queries where it hurt and the query
+  contains a folded word, 63% have a right passage that uses the query's exact spelling,
+  against 38% where it helped: in this dataset the query is the article's own headline, so
+  headline and body often share a (rarer) spelling, and folding removes that signal. A review
+  by Dagim Tsegaye Israel (project maintainer, native Amharic speaker) on 2026-12-13 of the
+  30 largest changes, 15 hurt and 15 helped, found that in every one the merged spellings
+  are the same word written two ways (e.g. ኅብረት/ህብረት, ሕዝብ/ህዝብ, ሥልጠና/ስልጠና): in these
+  30 examples, folding never merged two different words.
+  So its cost here is not wrong merges; it comes from the queries being the articles' own
+  headlines. Real questions against Wikipedia will not share the article's spelling, so
+  folding stays on by default until Step 5's Wikipedia test set measures it.

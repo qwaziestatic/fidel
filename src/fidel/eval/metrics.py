@@ -80,3 +80,16 @@ def evaluate(
         for name, function, k in parsed:
             totals[name] += function(ranking, relevant, k)
     return {name: total / len(qrels) for name, total in totals.items()}
+
+
+def per_query(
+    run: Mapping[Hashable, Ranking],
+    qrels: Mapping[Hashable, Relevant],
+    metric: str = "mrr@10",
+) -> list[float]:
+    """One metric for every query in ``qrels``, in ``qrels`` order (for significance tests)."""
+    kind, _, k = metric.partition("@")
+    if kind not in _FUNCTIONS or not k.isdigit():
+        raise ValueError(f"unknown metric {metric!r}")
+    function = _FUNCTIONS[kind]
+    return [function(run.get(qid, ()), relevant, int(k)) for qid, relevant in qrels.items()]

@@ -11,6 +11,7 @@ dependencies = [
     "datasets>=3.0",
     "numpy>=1.26",
     "psutil>=5.9",
+    "scipy>=1.11",
     "sentence-transformers>=3.4",
     "torch>=2.4",
 ]
@@ -86,7 +87,12 @@ sequence = [
     { cmd = "python scripts/bench_dense.py --dim 256" },
     { cmd = "python scripts/bench_hybrid.py" },
     { cmd = "python scripts/bench_hybrid.py --method weighted" },
+    { cmd = "python scripts/bench_hybrid.py --sparse bm25:no-fold" },
+    { cmd = "python scripts/bench_hybrid.py --sparse bm25:no-fold --method weighted" },
     { cmd = "python scripts/bench_cost.py --all" },
+    { cmd = "python scripts/bench_cost.py --model-ram rasyosef/roberta-amharic-text-embedding-base rasyosef/roberta-amharic-text-embedding-medium" },
+    { cmd = "python scripts/bench_significance.py" },
+    { cmd = "python scripts/analyze_folding.py" },
 ]
 env = { HF_HUB_DISABLE_PROGRESS_BARS = "1", HF_HUB_DISABLE_SYMLINKS_WARNING = "1", PYTHONUNBUFFERED = "1" }
 

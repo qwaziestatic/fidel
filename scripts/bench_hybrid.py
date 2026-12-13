@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from fidel.eval.bench import TOP_K, load_benchmark, load_run
+from fidel.eval.bench import TOP_K, load_benchmark, load_run, save_hits
 from fidel.eval.metrics import evaluate
 from fidel.eval.results import record
 from fidel.retrieval.hybrid import DEFAULT_RRF_K, rrf, weighted_scores
@@ -43,7 +43,7 @@ def main() -> None:
         raise SystemExit("the two runs don't cover the same test queries in the same order")
 
     weights = [1 - args.dense_weight, args.dense_weight]
-    run = {}
+    run, all_hits = {}, []
     for qid, sparse_hits, dense_hits in zip(bench.query_ids, sparse, dense, strict=True):
         if args.method == "rrf":
             lists = [[doc for doc, _ in sparse_hits], [doc for doc, _ in dense_hits]]
@@ -51,6 +51,7 @@ def main() -> None:
         else:
             fused = weighted_scores([sparse_hits, dense_hits], weights=weights, limit=TOP_K)
         run[qid] = [doc for doc, _ in fused]
+        all_hits.append(fused)
 
     metrics = evaluate(run, bench.qrels)
     dense_short = args.dense.removeprefix("dense:")
@@ -58,6 +59,7 @@ def main() -> None:
     print(name)
     print("  ".join(f"{k} {v:.4f}" for k, v in metrics.items()))
 
+    save_hits(name, bench.query_ids, all_hits)
     settings = {"method": args.method, "sparse_run": args.sparse, "dense_run": args.dense}
     if args.method == "rrf":
         settings["k"] = args.k

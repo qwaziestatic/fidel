@@ -121,3 +121,36 @@ def test_git_commit_ignores_changes_under_results(repo):
 def test_git_commit_flags_changed_code(repo):
     (repo / "code.py").write_text("x = 2\n")
     assert results.git_commit(repo).endswith("-dirty")
+
+
+def test_significance_marks_rows_and_renders_a_section(tmp_path):
+    json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
+    results.record(_row("base", model="m"), json_path, md_path)
+    results.record(_row("hybrid", model="m"), json_path, md_path)
+    sig = {
+        "baseline": "base",
+        "diff": 0.0298,
+        "ci95": [0.021, 0.0386],
+        "p": 3e-12,
+        "significant": True,
+        "n_queries": 4471,
+        "better": 600,
+        "worse": 300,
+        "n_bootstrap": 10000,
+        "seed": 0,
+    }
+    results.update_rows({"hybrid": {"significance": sig}}, json_path, md_path)
+    md = md_path.read_text(encoding="utf-8")
+    assert "| hybrid | 0.500 † | 0.600 |" in md
+    assert "| base | 0.500 | 0.600 |" in md
+    assert "## Significance vs base" in md
+    assert "| hybrid | +0.0298 | [+0.0210, +0.0386] | <1e-4 | 600 / 300 | yes † |" in md
+
+
+def test_prompts_with_newlines_do_not_break_the_table(tmp_path):
+    json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
+    row = _row("e5+prompts", model="m")
+    row["settings"] = {"query_prefix": "Instruct: x\nQuery: ", "sep": "a|b"}
+    results.record(row, json_path, md_path)
+    md = md_path.read_text(encoding="utf-8")
+    assert "query_prefix=Instruct: x\\nQuery: , sep=a\\|b |" in md

@@ -1,0 +1,42 @@
+"""scripts/analyze_folding.py shows the native-speaker review only for the examples it covers."""
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "analyze_folding.py"
+
+
+@pytest.fixture(scope="module")
+def folding():
+    spec = importlib.util.spec_from_file_location("analyze_folding", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_review_covers_both_example_lists(folding):
+    assert len(folding.REVIEWED_IDS) == 2 * folding.N_EXAMPLES
+    assert len(set(folding.REVIEWED_IDS)) == len(folding.REVIEWED_IDS)
+
+
+def test_review_shown_for_reviewed_examples(folding):
+    lines = folding.review_lines(list(folding.REVIEWED_IDS))
+    assert lines == folding.REVIEW
+    assert any("Leul Israel" in line for line in lines)
+    assert any("In these 30 examples, folding never merged" in line for line in lines)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda ids: ids[:-1],  # one fewer
+        lambda ids: [*ids[1:], ids[0]],  # same ids, different order
+        lambda ids: [*ids[:-1], -1],  # one different id
+    ],
+)
+def test_review_withheld_for_other_examples(folding, change):
+    lines = folding.review_lines(change(list(folding.REVIEWED_IDS)))
+    assert lines != folding.REVIEW
+    assert any("need a new review" in line for line in lines)
