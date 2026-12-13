@@ -35,6 +35,9 @@ def test_record_writes_json_and_markdown(tmp_path):
     assert "0.500 / 0.657 (-0.157)" in md
     assert "- **Published bm25**: Not comparable" in md
     assert "- **bm25**: a note" in md
+    # LF on every OS, so results/ never trips Git's line-ending conversion on Windows.
+    assert b"\r\n" not in json_path.read_bytes()
+    assert b"\r\n" not in md_path.read_bytes()
 
 
 def test_record_replaces_rows_with_the_same_name(tmp_path):

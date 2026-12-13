@@ -27,6 +27,30 @@
       },
       "date": "2026-12-12",
       "commit": "004fb8f"
+    },
+    {
+      "name": "dense:roberta-amharic-text-embedding-base",
+      "model": "rasyosef/roberta-amharic-text-embedding-base",
+      "settings": {
+        "dim": 768,
+        "max_seq_length": 510,
+        "normalize_text": false
+      },
+      "metrics": {
+        "mrr@10": 0.7747914248082004,
+        "ndcg@10": 0.8083719614180194,
+        "recall@10": 0.9129948557369716,
+        "recall@50": 0.963990158801163,
+        "recall@100": 0.9791992842764482
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "80a9e25ae00ddf7226e669569935e280f064fc17",
+      "timing": {
+        "source": "precomputed passages.npy"
+      },
+      "date": "2026-12-13",
+      "commit": "9d1a723"
     }
   ]
 }

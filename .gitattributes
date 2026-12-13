@@ -1,8 +1,14 @@
 # Linux containers break on CRLF: force LF for scripts, code and config.
-* text=auto
+# The catch-all also covers files not listed below (.gitattributes, LICENSE, *.ipynb, *.txt ...),
+# so Git on Windows stops warning about line endings.
+* text=auto eol=lf
 *.sh text eol=lf
 *.py text eol=lf
 Dockerfile text eol=lf
 Dockerfile.* text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+uv.lock text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.md text eol=lf

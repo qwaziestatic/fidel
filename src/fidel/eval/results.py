@@ -103,9 +103,11 @@ def record(
     rows = [r for r in load_rows(json_path) if r["name"] != row["name"]] + [row]
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(
-        json.dumps({"rows": rows}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps({"rows": rows}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
-    md_path.write_text(render_markdown(rows), encoding="utf-8")
+    md_path.write_text(render_markdown(rows), encoding="utf-8", newline="\n")
 
 
 def _settings(settings: dict) -> str:

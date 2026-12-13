@@ -111,7 +111,7 @@ def main() -> None:
     digest = hashlib.sha256(id_text.encode()).hexdigest()
 
     BENCH_DIR.mkdir(parents=True, exist_ok=True)
-    TEST_IDS_PATH.write_text(id_text, encoding="utf-8")
+    TEST_IDS_PATH.write_text(id_text, encoding="utf-8", newline="\n")
     names = test.features["category"].names
     summary = {
         "dataset": DATASET,
@@ -127,7 +127,7 @@ def main() -> None:
         "verified_against_model_cards": list(CARD_MODELS),
     }
     (RESULTS_DIR / "bench_split.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     print(f"\nsaved {len(test_ids):,} test query ids to {TEST_IDS_PATH}")
     print(f"sha256 of the id list: {digest}")

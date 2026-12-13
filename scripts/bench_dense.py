@@ -51,7 +51,7 @@ def check_meta(directory: Path, meta: dict) -> None:
             raise SystemExit(f"{path} was made with different settings {diff}; delete the folder.")
     else:
         directory.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def encode(model, texts: list[str], batch_size: int) -> np.ndarray:
