@@ -5,6 +5,7 @@ data/bench/emb/<model>/ in shards, so a long CPU run can be stopped and resumed.
 passages.npy made on a GPU (notebooks/encode_bench.ipynb) is picked up from the same folder.
 
     uv run python scripts/bench_dense.py                       # full run, writes results/
+    uv run python scripts/bench_dense.py --dim 256             # Matryoshka: first 256 values
     uv run python scripts/bench_dense.py --limit 100           # quick check, prints only
     uv run python scripts/bench_dense.py --encode-only         # fill the cache, no scoring
 """
@@ -19,12 +20,28 @@ from pathlib import Path
 
 import numpy as np
 
-from fidel.eval.bench import BENCH_DIR, DATASET_REVISION, Benchmark, load_benchmark
+from fidel.eval.bench import (
+    DATASET_REVISION,
+    EMB_DIR,
+    TOP_K,
+    Benchmark,
+    load_benchmark,
+    run_from_indices,
+    save_run,
+)
 from fidel.eval.metrics import evaluate
 from fidel.eval.results import record
+from fidel.retrieval.dense import encode, search, truncate
 
 DEFAULT_MODEL = "rasyosef/roberta-amharic-text-embedding-base"
-TOP_K = 100
+META_KEYS = (
+    "model",
+    "model_revision",
+    "dataset_revision",
+    "max_seq_length",
+    "n_passages",
+    "passage_prefix",
+)
 
 
 def model_revision(model: str) -> str:
@@ -37,7 +54,7 @@ def model_revision(model: str) -> str:
 
 
 def cache_dir(model: str) -> Path:
-    return BENCH_DIR / "emb" / model.replace("/", "__")
+    return EMB_DIR / model.replace("/", "__")
 
 
 def check_meta(directory: Path, meta: dict) -> None:
@@ -45,23 +62,13 @@ def check_meta(directory: Path, meta: dict) -> None:
     path = directory / "meta.json"
     if path.exists():
         stored = json.loads(path.read_text(encoding="utf-8"))
-        keys = ("model", "model_revision", "dataset_revision", "max_seq_length", "n_passages")
-        diff = {k: (stored.get(k), meta[k]) for k in keys if stored.get(k) != meta[k]}
+        stored.setdefault("passage_prefix", "")
+        diff = {k: (stored.get(k), meta[k]) for k in META_KEYS if stored.get(k) != meta[k]}
         if diff:
-            raise SystemExit(f"{path} was made with different settings {diff}; delete the folder.")
+            raise SystemExit(f"{path} was made with different settings {diff} (stored, now).")
     else:
         directory.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
-
-
-def encode(model, texts: list[str], batch_size: int) -> np.ndarray:
-    return model.encode(
-        texts,
-        batch_size=batch_size,
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-        show_progress_bar=False,
-    ).astype(np.float32)
 
 
 def passage_embeddings(model, bench: Benchmark, args, meta: dict) -> tuple[np.ndarray, dict]:
@@ -81,7 +88,7 @@ def passage_embeddings(model, bench: Benchmark, args, meta: dict) -> tuple[np.nd
     for start in todo:
         chunk = bench.corpus[start : start + size]
         shard = directory / f"passages-{start // size:05d}.npy"
-        np.save(shard, encode(model, chunk, args.batch_size))
+        np.save(shard, encode(model, chunk, args.batch_size, args.passage_prefix))
         encoded += len(chunk)
         rate = encoded / (time.perf_counter() - started)
         minutes_left = (sum(min(size, n - s) for s in todo) - encoded) / rate / 60
@@ -95,28 +102,29 @@ def passage_embeddings(model, bench: Benchmark, args, meta: dict) -> tuple[np.nd
     return np.concatenate(shards_data), timing
 
 
-def search(queries: np.ndarray, passages: np.ndarray, k: int) -> np.ndarray:
-    """Indices of the top-k passages per query by cosine (embeddings are unit length)."""
-    import torch
-
-    passages_t = torch.from_numpy(passages)
-    out = []
-    for start in range(0, len(queries), 256):
-        scores = torch.from_numpy(queries[start : start + 256]) @ passages_t.T
-        out.append(torch.topk(scores, k=min(k, scores.shape[1]), dim=1).indices.numpy())
-    return np.concatenate(out)
+def default_name(args) -> str:
+    name = f"dense:{args.model.split('/')[-1]}"
+    if args.dim:
+        name += f"@{args.dim}"
+    if args.query_prefix or args.passage_prefix:
+        name += "+prompts"
+    return name
 
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--dim", type=int, help="truncate embeddings to the first N values")
+    parser.add_argument("--max-seq-length", type=int, help="override the model's max length")
+    parser.add_argument("--query-prefix", default="", help="text put before every query")
+    parser.add_argument("--passage-prefix", default="", help="text put before every passage")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--limit", type=int, help="first N test queries, small corpus; no results")
     parser.add_argument("--device", default="cpu", help="cpu, cuda or mps")
     parser.add_argument("--shard-size", type=int, default=1024)
     parser.add_argument("--encode-only", action="store_true", help="fill the cache and stop")
-    parser.add_argument("--name", help="row name in results (default: dense:<model>)")
+    parser.add_argument("--name", help="row name in results (default: dense:<model>[@dim])")
     parser.add_argument("--note", help="note shown under the results table")
     args = parser.parse_args()
 
@@ -125,19 +133,22 @@ def main() -> None:
     bench = load_benchmark(limit=args.limit)
     print(bench.describe())
     model = SentenceTransformer(args.model, device=args.device)
+    if args.max_seq_length:
+        model.max_seq_length = args.max_seq_length
     meta = {
         "model": args.model,
         "model_revision": model_revision(args.model),
         "dataset_revision": DATASET_REVISION,
         "max_seq_length": model.max_seq_length,
         "n_passages": len(bench.corpus),
+        "passage_prefix": args.passage_prefix,
         "normalized": True,
     }
     print(f"model {args.model} @ {meta['model_revision'][:7]}, max length {model.max_seq_length}")
 
     started = time.perf_counter()
     if bench.limited:
-        passages = encode(model, bench.corpus, args.batch_size)
+        passages = encode(model, bench.corpus, args.batch_size, args.passage_prefix)
         seconds = time.perf_counter() - started
         rate = len(bench.corpus) / seconds
         timing = {"passages_per_second": round(rate, 1)}
@@ -148,32 +159,42 @@ def main() -> None:
     if args.encode_only:
         return
 
-    queries = encode(model, bench.queries, args.batch_size)
-    top = search(queries, passages, TOP_K)
-    run = {
-        qid: [bench.corpus_ids[i] for i in row]
-        for qid, row in zip(bench.query_ids, top, strict=True)
-    }
-    scores = evaluate(run, bench.qrels)
-    print("\n" + "  ".join(f"{k} {v:.4f}" for k, v in scores.items()))
+    passages = truncate(passages, args.dim)
+    started = time.perf_counter()
+    queries = truncate(encode(model, bench.queries, args.batch_size, args.query_prefix), args.dim)
+    timing["query_encode_seconds"] = round(time.perf_counter() - started, 1)
+    indices, scores = search(queries, passages, TOP_K)
+    metrics = evaluate(run_from_indices(bench, indices), bench.qrels)
+    print("\n" + "  ".join(f"{k} {v:.4f}" for k, v in metrics.items()))
 
     if bench.limited:
         print("(limited run: not written to results/)")
         return
+    name = args.name or default_name(args)
+    save_run(name, bench, indices, scores)
+    # The paper used no prompts; its max length is set with --max-seq-length (e.g. 1024 for
+    # Arctic) and shown in the settings, so it doesn't decide comparability here.
+    paper_settings = not (args.query_prefix or args.passage_prefix)
     record(
         {
-            "name": args.name or f"dense:{args.model.split('/')[-1]}",
+            "name": name,
             "model": args.model,
             "settings": {
                 "dim": passages.shape[1],
                 "max_seq_length": model.max_seq_length,
-                "normalize_text": False,
+                "query_prefix": args.query_prefix or "none",
+                "passage_prefix": args.passage_prefix or "none",
             },
-            "metrics": scores,
+            "metrics": metrics,
             "n_queries": len(bench.query_ids),
             "n_corpus": len(bench.corpus_ids),
             "model_revision": meta["model_revision"],
             "timing": timing,
+            **(
+                {"compare_to": args.model + (f"@{args.dim}" if args.dim else "")}
+                if paper_settings
+                else {}
+            ),
             **({"note": args.note} if args.note else {}),
         }
     )

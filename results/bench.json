@@ -21,12 +21,141 @@
       "n_queries": 4471,
       "n_corpus": 44708,
       "timing": {
-        "index_seconds": 93.4,
-        "search_seconds": 5.8,
+        "index_seconds": 61.5,
+        "search_seconds": 4.7,
         "vocabulary": 449073
       },
-      "date": "2026-12-12",
-      "commit": "004fb8f"
+      "compare_to": "bm25",
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 727.0,
+        "p50_ms": 0.65,
+        "p95_ms": 2.62,
+        "peak_ram_mb": 198.9,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
+    },
+    {
+      "name": "bm25:no-fold",
+      "model": "bm25",
+      "settings": {
+        "library": "bm25s 0.3.17",
+        "k1": 1.5,
+        "b": 0.75,
+        "fold_homophones": false,
+        "fold_fourth_order": false,
+        "normalize_text": true
+      },
+      "metrics": {
+        "mrr@10": 0.6830835756355781,
+        "ndcg@10": 0.7133295920976805,
+        "recall@10": 0.8078729590695594,
+        "recall@50": 0.8756430328785506,
+        "recall@100": 0.9038246477298144
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "timing": {
+        "index_seconds": 71.2,
+        "search_seconds": 6.9,
+        "vocabulary": 464103
+      },
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 627.9,
+        "p50_ms": 0.54,
+        "p95_ms": 2.21,
+        "peak_ram_mb": 200.8,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
+    },
+    {
+      "name": "bm25:fourth-order",
+      "model": "bm25",
+      "settings": {
+        "library": "bm25s 0.3.17",
+        "k1": 1.5,
+        "b": 0.75,
+        "fold_homophones": true,
+        "fold_fourth_order": true,
+        "normalize_text": true
+      },
+      "metrics": {
+        "mrr@10": 0.6727584823536519,
+        "ndcg@10": 0.7034847543687387,
+        "recall@10": 0.7991500782822635,
+        "recall@50": 0.8749720420487587,
+        "recall@100": 0.903377320509953
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "timing": {
+        "index_seconds": 70.4,
+        "search_seconds": 4.3,
+        "vocabulary": 445482
+      },
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 635.1,
+        "p50_ms": 0.91,
+        "p95_ms": 3.8,
+        "peak_ram_mb": 198.2,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
+    },
+    {
+      "name": "bm25:no-normalize",
+      "model": "bm25",
+      "settings": {
+        "library": "bm25s 0.3.17",
+        "k1": 1.5,
+        "b": 0.75,
+        "fold_homophones": false,
+        "fold_fourth_order": false,
+        "normalize_text": false
+      },
+      "metrics": {
+        "mrr@10": 0.6820454037128166,
+        "ndcg@10": 0.7123298798989982,
+        "recall@10": 0.8069783046298368,
+        "recall@50": 0.8749720420487587,
+        "recall@100": 0.9031536569000224
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "timing": {
+        "index_seconds": 42.6,
+        "search_seconds": 3.9,
+        "vocabulary": 464240
+      },
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 1049.5,
+        "p50_ms": 0.65,
+        "p95_ms": 2.63,
+        "peak_ram_mb": 200.7,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
     },
     {
       "name": "dense:roberta-amharic-text-embedding-base",
@@ -34,7 +163,8 @@
       "settings": {
         "dim": 768,
         "max_seq_length": 510,
-        "normalize_text": false
+        "query_prefix": "none",
+        "passage_prefix": "none"
       },
       "metrics": {
         "mrr@10": 0.7747914248082004,
@@ -47,10 +177,134 @@
       "n_corpus": 44708,
       "model_revision": "80a9e25ae00ddf7226e669569935e280f064fc17",
       "timing": {
-        "source": "precomputed passages.npy"
+        "source": "precomputed passages.npy",
+        "query_encode_seconds": 144.2
       },
+      "compare_to": "rasyosef/roberta-amharic-text-embedding-base",
       "date": "2026-12-13",
-      "commit": "9d1a723"
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 1.22,
+        "encode_sample": 200,
+        "encode_peak_ram_mb": 1645.7,
+        "p50_ms": 58.81,
+        "p95_ms": 70.68,
+        "peak_ram_mb": 1181.3,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
+    },
+    {
+      "name": "dense:roberta-amharic-text-embedding-base@256",
+      "model": "rasyosef/roberta-amharic-text-embedding-base",
+      "settings": {
+        "dim": 256,
+        "max_seq_length": 510,
+        "query_prefix": "none",
+        "passage_prefix": "none"
+      },
+      "metrics": {
+        "mrr@10": 0.7687573888871159,
+        "ndcg@10": 0.8024397109753741,
+        "recall@10": 0.9071796018787743,
+        "recall@50": 0.9617535227018564,
+        "recall@100": 0.9753970029076269
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "80a9e25ae00ddf7226e669569935e280f064fc17",
+      "timing": {
+        "source": "precomputed passages.npy",
+        "query_encode_seconds": 150.6
+      },
+      "compare_to": "rasyosef/roberta-amharic-text-embedding-base@256",
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 1.22,
+        "encode_sample": 200,
+        "encode_peak_ram_mb": 1645.7,
+        "p50_ms": 53.85,
+        "p95_ms": 66.5,
+        "peak_ram_mb": 1093.6,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
+    },
+    {
+      "name": "hybrid:rrf(bm25+roberta-amharic-text-embedding-base)",
+      "model": "bm25 + dense:roberta-amharic-text-embedding-base",
+      "settings": {
+        "method": "rrf",
+        "sparse_run": "bm25",
+        "dense_run": "dense:roberta-amharic-text-embedding-base",
+        "k": 60,
+        "weights(sparse,dense)": "0.5,0.5",
+        "depth": "top 100 each",
+        "tuned": "no"
+      },
+      "metrics": {
+        "mrr@10": 0.7800819567370686,
+        "ndcg@10": 0.8110151409154017,
+        "recall@10": 0.9082979199284277,
+        "recall@50": 0.972713039588459,
+        "recall@100": 0.9832252292552002
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 1.22,
+        "p50_ms": 59.94,
+        "p95_ms": 72.37,
+        "peak_ram_mb": 1326.5,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
+    },
+    {
+      "name": "hybrid:weighted(bm25+roberta-amharic-text-embedding-base)",
+      "model": "bm25 + dense:roberta-amharic-text-embedding-base",
+      "settings": {
+        "method": "weighted",
+        "sparse_run": "bm25",
+        "dense_run": "dense:roberta-amharic-text-embedding-base",
+        "weights(sparse,dense)": "0.5,0.5",
+        "depth": "top 100 each",
+        "tuned": "no"
+      },
+      "metrics": {
+        "mrr@10": 0.804604985213352,
+        "ndcg@10": 0.835182282026525,
+        "recall@10": 0.9302169537016327,
+        "recall@50": 0.9738313576381122,
+        "recall@100": 0.9841198836949229
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "date": "2026-12-13",
+      "commit": "0cf7a28-dirty",
+      "cost": {
+        "encode_passages_per_second": 1.22,
+        "p50_ms": 58.6,
+        "p95_ms": 71.78,
+        "peak_ram_mb": 1325.4,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      }
     }
   ]
 }

@@ -1,6 +1,8 @@
 """BM25 on the Amharic benchmark (bm25s), using Fidel's tokenizer from fidel.text.normalize.
 
 Same split and corpus as bench_dense.py: every test query searches all 44,708 passages.
+Saves the index to data/bench/index/<name>/ (for bench_cost.py) and the top-100 run to
+data/bench/runs/ (for bench_hybrid.py).
 
     uv run python scripts/bench_bm25.py                    # default normalization
     uv run python scripts/bench_bm25.py --no-normalize     # tokenizer only, no normalization
@@ -16,12 +18,11 @@ import time
 
 import bm25s
 
-from fidel.eval.bench import load_benchmark
+from fidel.eval.bench import INDEX_DIR, TOP_K, load_benchmark, run_from_indices, safe_name, save_run
 from fidel.eval.metrics import evaluate
 from fidel.eval.results import record
-from fidel.text.normalize import NormalizeConfig, tokenize_bm25
-
-TOP_K = 100
+from fidel.retrieval.bm25 import BM25Index
+from fidel.text.normalize import NormalizeConfig
 
 #: Text-level normalization switched off; the tokenizer still strips punctuation, lowercases
 #: Latin text and splits on whitespace.
@@ -34,6 +35,13 @@ NO_NORMALIZATION = NormalizeConfig(
     fold_homophones=False,
     fold_fourth_order=False,
 )
+
+VARIANTS = {
+    "bm25": NormalizeConfig(),
+    "bm25:no-fold": NormalizeConfig(fold_homophones=False),
+    "bm25:fourth-order": NormalizeConfig(fold_fourth_order=True),
+    "bm25:no-normalize": NO_NORMALIZATION,
+}
 
 
 def main() -> None:
@@ -49,39 +57,36 @@ def main() -> None:
     parser.add_argument("--note", help="note shown under the results table")
     args = parser.parse_args()
 
-    if args.no_normalize:
-        config, name = NO_NORMALIZATION, "bm25:no-normalize"
-    elif args.no_fold:
-        config, name = NormalizeConfig(fold_homophones=False), "bm25:no-fold"
-    elif args.fourth_order:
-        config, name = NormalizeConfig(fold_fourth_order=True), "bm25:fourth-order"
-    else:
-        config, name = NormalizeConfig(), "bm25"
+    name = (
+        "bm25:no-normalize"
+        if args.no_normalize
+        else "bm25:no-fold"
+        if args.no_fold
+        else "bm25:fourth-order"
+        if args.fourth_order
+        else "bm25"
+    )
+    config = VARIANTS[name]
 
     bench = load_benchmark(limit=args.limit)
-    print(bench.describe())
+    print(f"{name}: {bench.describe()}")
 
     started = time.perf_counter()
-    corpus_tokens = [tokenize_bm25(text, config) for text in bench.corpus]
-    retriever = bm25s.BM25(k1=args.k1, b=args.b, method="lucene")
-    retriever.index(corpus_tokens, show_progress=False)
+    index = BM25Index.build(bench.corpus, config, k1=args.k1, b=args.b)
     index_seconds = time.perf_counter() - started
-    print(f"indexed in {index_seconds:.0f}s, vocabulary {len(retriever.vocab_dict):,} tokens")
+    print(f"indexed in {index_seconds:.0f}s, vocabulary {index.vocabulary_size:,} tokens")
 
     started = time.perf_counter()
-    query_tokens = [tokenize_bm25(text, config) for text in bench.queries]
-    top, _ = retriever.retrieve(query_tokens, k=min(TOP_K, len(bench.corpus)), show_progress=False)
+    indices, scores = index.search(bench.queries, TOP_K)
     search_seconds = time.perf_counter() - started
-    run = {
-        qid: [bench.corpus_ids[i] for i in row]
-        for qid, row in zip(bench.query_ids, top, strict=True)
-    }
-    scores = evaluate(run, bench.qrels)
-    print("  ".join(f"{k} {v:.4f}" for k, v in scores.items()))
+    metrics = evaluate(run_from_indices(bench, indices), bench.qrels)
+    print("  ".join(f"{k} {v:.4f}" for k, v in metrics.items()))
 
     if bench.limited:
         print("(limited run: not written to results/)")
         return
+    index.save(INDEX_DIR / safe_name(name))
+    save_run(name, bench, indices, scores)
     record(
         {
             "name": name,
@@ -94,14 +99,15 @@ def main() -> None:
                 "fold_fourth_order": config.fold_fourth_order,
                 "normalize_text": config != NO_NORMALIZATION,
             },
-            "metrics": scores,
+            "metrics": metrics,
             "n_queries": len(bench.query_ids),
             "n_corpus": len(bench.corpus_ids),
             "timing": {
                 "index_seconds": round(index_seconds, 1),
                 "search_seconds": round(search_seconds, 1),
-                "vocabulary": len(retriever.vocab_dict),
+                "vocabulary": index.vocabulary_size,
             },
+            **({"compare_to": "bm25"} if name == "bm25" else {}),
             **({"note": args.note} if args.note else {}),
         }
     )

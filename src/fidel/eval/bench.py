@@ -34,6 +34,15 @@ N_ROWS, N_TRAIN, N_TEST = 44_708, 40_237, 4_471
 ROOT = Path(__file__).resolve().parents[3]
 BENCH_DIR = ROOT / "data" / "bench"
 TEST_IDS_PATH = BENCH_DIR / "test_query_ids.txt"
+RUNS_DIR = BENCH_DIR / "runs"
+INDEX_DIR = BENCH_DIR / "index"
+EMB_DIR = BENCH_DIR / "emb"
+TOP_K = 100
+
+
+def safe_name(name: str) -> str:
+    """A config name (``dense:model@256``) as a file name."""
+    return "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
 
 
 @dataclass
@@ -100,3 +109,45 @@ def load_benchmark(limit: int | None = None, distractors_per_query: int = 9) -> 
         qrels={qid: {qid} for qid in query_ids},
         limited=limit is not None,
     )
+
+
+# ---------------------------------------------------------------- saved runs
+
+
+def run_from_indices(bench: Benchmark, indices) -> dict[int, list[int]]:
+    """Rows of passage positions (-1 = no hit) -> query id -> ranked passage ids."""
+    return {
+        qid: [bench.corpus_ids[i] for i in row if i >= 0]
+        for qid, row in zip(bench.query_ids, indices, strict=True)
+    }
+
+
+def save_run(name: str, bench: Benchmark, indices, scores) -> Path:
+    """Save top-k passage ids and scores per query, for fusion and later analysis."""
+    import numpy as np
+
+    ids = np.where(indices >= 0, np.asarray(bench.corpus_ids)[np.maximum(indices, 0)], -1)
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    path = RUNS_DIR / f"{safe_name(name)}.npz"
+    np.savez_compressed(
+        path,
+        query_ids=np.asarray(bench.query_ids),
+        passage_ids=ids.astype(np.int32),
+        scores=np.asarray(scores, dtype=np.float32),
+    )
+    return path
+
+
+def load_run(name: str) -> tuple[list[int], list[list[tuple[int, float]]]]:
+    """Query ids and, per query, (passage id, score) hits best first."""
+    import numpy as np
+
+    path = RUNS_DIR / f"{safe_name(name)}.npz"
+    if not path.exists():
+        raise SystemExit(f"{path} not found: run the script that makes {name!r} first.")
+    data = np.load(path)
+    hits = [
+        [(int(p), float(s)) for p, s in zip(ids, scores, strict=True) if p >= 0]
+        for ids, scores in zip(data["passage_ids"], data["scores"], strict=True)
+    ]
+    return data["query_ids"].tolist(), hits

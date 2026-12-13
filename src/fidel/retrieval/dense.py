@@ -1,0 +1,55 @@
+"""Dense retrieval helpers: encode, truncate (Matryoshka) and cosine top-k search."""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def normalize_rows(vectors: np.ndarray) -> np.ndarray:
+    """Unit-length rows (float32). All-zero rows stay zero."""
+    vectors = np.asarray(vectors, dtype=np.float32)
+    norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+    return vectors / np.maximum(norms, np.finfo(np.float32).tiny)
+
+
+def truncate(vectors: np.ndarray, dim: int | None) -> np.ndarray:
+    """Keep the first ``dim`` values of each vector and re-normalize (Matryoshka truncation).
+
+    Models trained with Matryoshka loss (the Amharic base model: 768 and 256) keep most of their
+    quality in the leading dimensions, so this needs no re-encoding.
+    """
+    if dim is None or dim == vectors.shape[1]:
+        return normalize_rows(vectors)
+    if not 0 < dim < vectors.shape[1]:
+        raise ValueError(f"cannot truncate {vectors.shape[1]}-dim vectors to {dim}")
+    return normalize_rows(vectors[:, :dim])
+
+
+def encode(model, texts: list[str], batch_size: int = 32, prefix: str = "") -> np.ndarray:
+    """Unit-length float32 embeddings from a sentence-transformers model."""
+    return normalize_rows(
+        model.encode(
+            [prefix + text for text in texts] if prefix else texts,
+            batch_size=batch_size,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+    )
+
+
+def search(
+    queries: np.ndarray, passages: np.ndarray, k: int, chunk: int = 256
+) -> tuple[np.ndarray, np.ndarray]:
+    """Top-k passage indices and cosine scores per query (inputs must be unit length)."""
+    import torch
+
+    passages_t = torch.from_numpy(np.ascontiguousarray(passages))
+    k = min(k, passages.shape[0])
+    indices, scores = [], []
+    for start in range(0, len(queries), chunk):
+        sims = torch.from_numpy(np.ascontiguousarray(queries[start : start + chunk])) @ passages_t.T
+        top = torch.topk(sims, k=k, dim=1)
+        indices.append(top.indices.numpy())
+        scores.append(top.values.numpy())
+    return np.concatenate(indices), np.concatenate(scores)

@@ -10,6 +10,7 @@ dependencies = [
     "bm25s>=0.2",
     "datasets>=3.0",
     "numpy>=1.26",
+    "psutil>=5.9",
     "sentence-transformers>=3.4",
     "torch>=2.4",
 ]
@@ -73,6 +74,21 @@ cmd = "docker compose up -d --wait db"
 [tool.poe.tasks.db-down]
 help = "Stop Postgres (the data volume is kept)"
 cmd = "docker compose down"
+
+[tool.poe.tasks.bench-cpu]
+help = "Re-run every benchmark row that runs on CPU, then measure latency and RAM"
+sequence = [
+    { cmd = "python scripts/bench_bm25.py" },
+    { cmd = "python scripts/bench_bm25.py --no-fold" },
+    { cmd = "python scripts/bench_bm25.py --fourth-order" },
+    { cmd = "python scripts/bench_bm25.py --no-normalize" },
+    { cmd = "python scripts/bench_dense.py" },
+    { cmd = "python scripts/bench_dense.py --dim 256" },
+    { cmd = "python scripts/bench_hybrid.py" },
+    { cmd = "python scripts/bench_hybrid.py --method weighted" },
+    { cmd = "python scripts/bench_cost.py --all" },
+]
+env = { HF_HUB_DISABLE_PROGRESS_BARS = "1", HF_HUB_DISABLE_SYMLINKS_WARNING = "1", PYTHONUNBUFFERED = "1" }
 
 # ---------------------------------------------------------------- tools
 

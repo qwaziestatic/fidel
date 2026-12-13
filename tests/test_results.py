@@ -22,7 +22,7 @@ def _row(name, model="bm25", **extra):
 
 def test_record_writes_json_and_markdown(tmp_path):
     json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
-    results.record(_row("bm25", note="a note"), json_path, md_path)
+    results.record(_row("bm25", note="a note", compare_to="bm25"), json_path, md_path)
 
     rows = json.loads(json_path.read_text(encoding="utf-8"))["rows"]
     assert [r["name"] for r in rows] == ["bm25"]
@@ -30,7 +30,10 @@ def test_record_writes_json_and_markdown(tmp_path):
 
     md = md_path.read_text(encoding="utf-8")
     assert "Do not edit by hand" in md
-    assert "| bm25 | bm25 | k1=1.5 | 0.500 | 0.600 | 0.700 | 0.800 | 0.900 | 4,471 | 44,708 |" in md
+    # Main table: metrics, then cost columns (not measured yet), then the commit.
+    assert "| bm25 | 0.500 | 0.600 | 0.700 | 0.800 | 0.900 | – | – | – | – |" in md
+    # Settings table.
+    assert "| bm25 | bm25 | k1=1.5 | 4,471 | 44,708 |" in md
     # Compared with the published BM25 numbers: 0.500 - 0.657 = -0.157
     assert "0.500 / 0.657 (-0.157)" in md
     assert "- **Published bm25**: Not comparable" in md
@@ -50,6 +53,40 @@ def test_record_replaces_rows_with_the_same_name(tmp_path):
     assert [r["name"] for r in rows] == ["b", "a"]
     assert rows[1]["settings"] == {"k1": 2.0}
     assert "Compared with the published" not in md_path.read_text(encoding="utf-8")
+
+
+def test_only_rows_with_compare_to_are_compared(tmp_path):
+    json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
+    results.record(_row("bm25:no-fold"), json_path, md_path)  # an ablation: no compare_to
+    assert "Compared with the published" not in md_path.read_text(encoding="utf-8")
+
+
+def test_partially_published_numbers_show_a_dash(tmp_path):
+    json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
+    base256 = "rasyosef/roberta-amharic-text-embedding-base@256"
+    results.record(_row("dense@256", compare_to=base256), json_path, md_path)
+    md = md_path.read_text(encoding="utf-8")
+    assert "0.500 / 0.769 (-0.269)" in md  # MRR@10 is on the model card (0.7686)
+    assert "0.800 / –" in md  # Recall@50 is not
+
+
+def test_record_cost_fills_the_cost_columns(tmp_path):
+    json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
+    results.record(_row("bm25"), json_path, md_path)
+    results.record_cost(
+        "bm25", {"p50_ms": 4.25, "p95_ms": 9.0, "peak_ram_mb": 1234.4}, json_path, md_path
+    )
+    md = md_path.read_text(encoding="utf-8")
+    assert "| bm25 | 0.500 | 0.600 | 0.700 | 0.800 | 0.900 | 4.2 | 9.0 | 1,234 | – |" in md
+    with pytest.raises(SystemExit):
+        results.record_cost("missing", {}, json_path, md_path)
+
+
+def test_learned_notes_are_appended_from_next_to_the_markdown(tmp_path):
+    json_path, md_path = tmp_path / "bench.json", tmp_path / "bench.md"
+    (tmp_path / "bench_learned.md").write_text("## What we learned\n\nText.\n", encoding="utf-8")
+    results.record(_row("bm25"), json_path, md_path)
+    assert md_path.read_text(encoding="utf-8").endswith("## What we learned\n\nText.\n")
 
 
 def _git(repo, *args):

@@ -18,11 +18,10 @@ RESULTS_DIR = ROOT / "results"
 BENCH_JSON = RESULTS_DIR / "bench.json"
 BENCH_MD = RESULTS_DIR / "bench.md"
 
-PUBLISHED_SOURCE = "https://github.com/kidist-amde/amharic-ir-benchmarks (README)"
-#: Published numbers (paper repo README, Amharic news test set), for comparison only.
-#: The README lists the base model's MRR@10 as 0.775 in one table and 0.755 in another;
-#: the model card reports 0.7747.
+#: Published numbers on this same test split, for comparison only. Keys are the
+#: ``compare_to`` value a script puts on its row. Missing metrics are not published.
 PUBLISHED = {
+    # Paper repo README; the model card reports MRR@10 0.7747 (README also lists 0.755).
     "rasyosef/roberta-amharic-text-embedding-base": {
         "mrr@10": 0.775,
         "ndcg@10": 0.808,
@@ -30,6 +29,36 @@ PUBLISHED = {
         "recall@50": 0.964,
         "recall@100": 0.979,
     },
+    # Model card of the base model, 256-dim (Matryoshka) evaluation.
+    "rasyosef/roberta-amharic-text-embedding-base@256": {
+        "mrr@10": 0.7686,
+        "ndcg@10": 0.8024,
+        "recall@10": 0.9072,
+    },
+    # Paper repo, baselines/embedding_models/evaluate_amharic_multilingual_embeddings.ipynb
+    # (results cells); the README table agrees.
+    "rasyosef/roberta-amharic-text-embedding-medium": {
+        "mrr@10": 0.735,
+        "ndcg@10": 0.771,
+        "recall@10": 0.884,
+        "recall@50": 0.955,
+        "recall@100": 0.971,
+    },
+    "intfloat/multilingual-e5-large-instruct": {
+        "mrr@10": 0.672,
+        "ndcg@10": 0.709,
+        "recall@10": 0.825,
+        "recall@50": 0.911,
+        "recall@100": 0.931,
+    },
+    "Snowflake/snowflake-arctic-embed-l-v2.0": {
+        "mrr@10": 0.659,
+        "ndcg@10": 0.701,
+        "recall@10": 0.831,
+        "recall@50": 0.922,
+        "recall@100": 0.942,
+    },
+    # Paper repo README (see the caveat below).
     "bm25": {
         "mrr@10": 0.657,
         "ndcg@10": 0.682,
@@ -38,7 +67,12 @@ PUBLISHED = {
         "recall@100": 0.871,
     },
 }
-
+PUBLISHED_SOURCE = (
+    "https://github.com/kidist-amde/amharic-ir-benchmarks (README and "
+    "evaluate_amharic_multilingual_embeddings.ipynb); 256-dim: the base model's card"
+)
+#: Optional hand-written analysis, shown under the tables. The only prose in bench.md.
+LEARNED_MD = RESULTS_DIR / "bench_learned.md"
 
 #: Why a published number is not a like-for-like target. Shown under the comparison table.
 PUBLISHED_CAVEATS = {
@@ -107,16 +141,24 @@ def record(
         encoding="utf-8",
         newline="\n",
     )
-    md_path.write_text(render_markdown(rows), encoding="utf-8", newline="\n")
+    md_path.write_text(
+        render_markdown(rows, md_path.with_name(LEARNED_MD.name)), encoding="utf-8", newline="\n"
+    )
 
 
 def _settings(settings: dict) -> str:
     return ", ".join(f"{k}={v}" for k, v in settings.items()) or "-"
 
 
-def render_markdown(rows: list[dict]) -> str:
+def _cost(row: dict, key: str, fmt: str) -> str:
+    value = row.get("cost", {}).get(key)
+    return format(value, fmt) if value is not None else "–"
+
+
+def render_markdown(rows: list[dict], learned_path: Path | None = None) -> str:
+    learned_path = learned_path or LEARNED_MD
     metrics = list(DEFAULT_METRICS)
-    head = ["Config", "Model", "Settings", *metrics, "Queries", "Passages", "Date", "Commit"]
+    head = ["Config", *metrics, "p50 ms", "p95 ms", "Peak RAM MB", "CPU passages/s", "Commit"]
     lines = [
         "# Benchmark: Amharic passage retrieval",
         "",
@@ -126,23 +168,49 @@ def render_markdown(rows: list[dict]) -> str:
         "stratified by category, seed 16, as in the paper's training notebooks. Every query",
         "searches all 44,708 passages.",
         "",
+        "Cost columns (`scripts/bench_cost.py`, this laptop: Intel i5-8365U, 4 cores, no GPU):",
+        "p50/p95 = latency of one query end to end (encode + search + fuse) against the full",
+        "index; Peak RAM = peak memory of a fresh process holding the index (and model) and",
+        "answering those queries; CPU passages/s = passages indexed per second on CPU",
+        "(dense: encoding 200 benchmark passages with the model; BM25: tokenizing + indexing",
+        "during the full build; hybrid: both). Single runs on a laptop: treat small latency",
+        "differences as noise.",
+        "– = not measured yet.",
+        "",
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),
     ]
     for r in rows:
         cells = [
             r["name"],
-            r["model"],
-            _settings(r["settings"]),
             *(f"{r['metrics'][m]:.3f}" for m in metrics),
-            f"{r['n_queries']:,}",
-            f"{r['n_corpus']:,}",
-            r["date"],
+            _cost(r, "p50_ms", ".1f"),
+            _cost(r, "p95_ms", ".1f"),
+            _cost(r, "peak_ram_mb", ",.0f"),
+            _cost(r, "encode_passages_per_second", ".1f"),
             r["commit"],
         ]
         lines.append("| " + " | ".join(cells) + " |")
 
-    compared = [r for r in rows if r["model"] in PUBLISHED]
+    lines += [
+        "",
+        "## Settings",
+        "",
+        "| Config | Model | Settings | Queries | Passages | Date |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        cells = [
+            r["name"],
+            r["model"],
+            _settings(r["settings"]),
+            f"{r['n_queries']:,}",
+            f"{r['n_corpus']:,}",
+            r["date"],
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+
+    compared = [r for r in rows if r.get("compare_to") in PUBLISHED]
     if compared:
         lines += [
             "",
@@ -154,13 +222,17 @@ def render_markdown(rows: list[dict]) -> str:
             "|" + "---|" * (len(metrics) + 1),
         ]
         for r in compared:
-            published = PUBLISHED[r["model"]]
+            published = PUBLISHED[r["compare_to"]]
             cells = []
             for m in metrics:
-                ours, theirs = r["metrics"][m], published[m]
-                cells.append(f"{ours:.3f} / {theirs:.3f} ({ours - theirs:+.3f})")
+                ours, theirs = r["metrics"][m], published.get(m)
+                cells.append(
+                    f"{ours:.3f} / {theirs:.3f} ({ours - theirs:+.3f})"
+                    if theirs is not None
+                    else f"{ours:.3f} / –"
+                )
             lines.append(f"| {r['name']} | " + " | ".join(cells) + " |")
-        caveats = sorted({r["model"] for r in compared} & PUBLISHED_CAVEATS.keys())
+        caveats = sorted({r["compare_to"] for r in compared} & PUBLISHED_CAVEATS.keys())
         if caveats:
             lines.append("")
             lines += [f"- **Published {m}**: {PUBLISHED_CAVEATS[m]}" for m in caveats]
@@ -169,4 +241,26 @@ def render_markdown(rows: list[dict]) -> str:
     if notes:
         lines += ["", "## Notes", ""]
         lines += [f"- **{r['name']}**: {r['note']}" for r in notes]
+
+    if learned_path.exists():
+        lines += ["", learned_path.read_text(encoding="utf-8").strip()]
     return "\n".join(lines) + "\n"
+
+
+def record_cost(name: str, cost: dict, json_path: Path = BENCH_JSON, md_path: Path = BENCH_MD):
+    """Attach latency / RAM / speed measurements to an existing row, then re-render."""
+    rows = load_rows(json_path)
+    for r in rows:
+        if r["name"] == name:
+            r["cost"] = {**r.get("cost", {}), **cost}
+            break
+    else:
+        raise SystemExit(f"no row named {name!r} in {json_path}: run its bench script first")
+    json_path.write_text(
+        json.dumps({"rows": rows}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    md_path.write_text(
+        render_markdown(rows, md_path.with_name(LEARNED_MD.name)), encoding="utf-8", newline="\n"
+    )
