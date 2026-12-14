@@ -39,8 +39,8 @@ REVIEWED_IDS = (
 REVIEW = [
     "## Review of the examples (native speaker)",
     "",
-    "Reviewed on 2026-12-13 by Leul Israel (project maintainer, native Amharic speaker), who",
-    f"checked all {len(REVIEWED_IDS)} examples below:",
+    "Reviewed on 2026-12-13 by Dagim Tsegaye Israel (project maintainer, native Amharic",
+    f"speaker), who checked all {len(REVIEWED_IDS)} examples below:",
     "",
     "- In every example, the spellings folding merged are the same word written two ways",
     "  (e.g. ኅብረት/ህብረት, ሕዝብ/ህዝብ, ሥልጠና/ስልጠና). In these 30 examples, folding never merged",

@@ -28,6 +28,9 @@ Significance).
 | hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | 0.805 † | 0.835 | 0.930 | 0.974 | 0.984 | 58.5 | 72.5 | 1,326 | 1.5 | e336ec8-dirty |
 | hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.782 | 0.812 | 0.909 | 0.973 | 0.983 | 58.8 | 71.0 | 1,328 | 1.5 | e336ec8-dirty |
 | hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.806 † | 0.837 | 0.930 | 0.974 | 0.985 | 56.6 | 72.2 | 1,328 | 1.5 | e336ec8-dirty |
+| dense:roberta-amharic-text-embedding-medium | 0.735 † | 0.771 | 0.884 | 0.955 | 0.971 | 57.1 | 95.9 | 833 | 2.5 | 9100d17 |
+| dense:multilingual-e5-large-instruct | 0.672 † | 0.709 | 0.825 | 0.911 | 0.931 | – | – | – | – | 9100d17-dirty |
+| dense:multilingual-e5-large-instruct+prompts | 0.710 † | 0.744 | 0.851 | 0.925 | 0.944 | – | – | – | – | 9100d17-dirty |
 
 ## Settings
 
@@ -43,6 +46,9 @@ Significance).
 | hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
 | hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
 | hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
+| dense:roberta-amharic-text-embedding-medium | rasyosef/roberta-amharic-text-embedding-medium | dim=512, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
+| dense:multilingual-e5-large-instruct | intfloat/multilingual-e5-large-instruct | dim=1024, max_seq_length=512, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
+| dense:multilingual-e5-large-instruct+prompts | intfloat/multilingual-e5-large-instruct | dim=1024, max_seq_length=512, query_prefix=Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: , passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
 
 ## Compared with the published numbers
 
@@ -53,6 +59,8 @@ Published: https://github.com/kidist-amde/amharic-ir-benchmarks (README and eval
 | bm25 | 0.676 / 0.657 (+0.019) | 0.706 / 0.682 (+0.024) | 0.803 / 0.774 (+0.029) | 0.875 / 0.847 (+0.028) | 0.903 / 0.871 (+0.032) |
 | dense:roberta-amharic-text-embedding-base | 0.775 / 0.775 (-0.000) | 0.808 / 0.808 (+0.000) | 0.913 / 0.913 (-0.000) | 0.964 / 0.964 (-0.000) | 0.979 / 0.979 (+0.000) |
 | dense:roberta-amharic-text-embedding-base@256 | 0.769 / 0.769 (+0.000) | 0.802 / 0.802 (+0.000) | 0.907 / 0.907 (-0.000) | 0.962 / – | 0.975 / – |
+| dense:roberta-amharic-text-embedding-medium | 0.735 / 0.735 (+0.000) | 0.771 / 0.771 (+0.000) | 0.884 / 0.884 (+0.000) | 0.955 / 0.955 (+0.000) | 0.971 / 0.971 (+0.000) |
+| dense:multilingual-e5-large-instruct | 0.672 / 0.672 (-0.000) | 0.709 / 0.709 (-0.000) | 0.825 / 0.825 (-0.000) | 0.911 / 0.911 (-0.000) | 0.931 / 0.931 (+0.000) |
 
 - **Published bm25**: Not comparable, so the BM25 gap is not part of the 'within 0.01' reproduction check. The paper's BM25 notebook (baselines/bm25_retriever/run_bm25.ipynb) searched its own ~49,800-passage collection with a 39,729-query file built by data/prepare_amharic_passage_dataset.ipynb, not this 44,708-passage dataset and its 4,471-query test split. The reproduction check is the dense model against its model card (MRR@10 0.7747).
 
@@ -73,6 +81,9 @@ Better / worse = queries where the row's reciprocal rank is higher / lower.
 | hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | +0.0298 | [+0.0217, +0.0382] | <1e-4 | 678 / 587 | yes † |
 | hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0069 | [-0.0022, +0.0160] | 0.13 | 721 / 655 | no |
 | hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0316 | [+0.0234, +0.0400] | <1e-4 | 680 / 581 | yes † |
+| dense:roberta-amharic-text-embedding-medium | -0.0396 | [-0.0472, -0.0319] | <1e-4 | 450 / 811 | yes † |
+| dense:multilingual-e5-large-instruct | -0.1030 | [-0.1134, -0.0920] | <1e-4 | 468 / 1,222 | yes † |
+| dense:multilingual-e5-large-instruct+prompts | -0.0652 | [-0.0753, -0.0549] | <1e-4 | 545 / 1,037 | yes † |
 
 ## What we learned (so far: 10 of 15 rows)
 

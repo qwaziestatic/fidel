@@ -518,6 +518,147 @@
         "n_bootstrap": 10000,
         "seed": 0
       }
+    },
+    {
+      "name": "dense:roberta-amharic-text-embedding-medium",
+      "model": "rasyosef/roberta-amharic-text-embedding-medium",
+      "settings": {
+        "dim": 512,
+        "max_seq_length": 510,
+        "query_prefix": "none",
+        "passage_prefix": "none"
+      },
+      "metrics": {
+        "mrr@10": 0.7352280836288902,
+        "ndcg@10": 0.7713405401987186,
+        "recall@10": 0.884142250055916,
+        "recall@50": 0.9552672780138671,
+        "recall@100": 0.9711473943189443
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "798673f847e8a3940479769259d54245ffc9c0db",
+      "timing": {
+        "source": "precomputed passages.npy",
+        "query_embeddings": "precomputed queries.npy"
+      },
+      "compare_to": "rasyosef/roberta-amharic-text-embedding-medium",
+      "date": "2026-12-13",
+      "commit": "9100d17",
+      "cost": {
+        "encode_passages_per_second": 2.48,
+        "encode_sample": 200,
+        "encode_peak_ram_mb": 1170.9,
+        "p50_ms": 57.06,
+        "p95_ms": 95.92,
+        "peak_ram_mb": 832.8,
+        "latency_queries": 200,
+        "machine": {
+          "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+          "torch_threads": 4
+        }
+      },
+      "significance": {
+        "baseline": "dense:roberta-amharic-text-embedding-base",
+        "metric": "mrr@10",
+        "diff": -0.039563341179310756,
+        "ci95": [
+          -0.047226726558811105,
+          -0.03187503106439027
+        ],
+        "p": 1.2511747461769225e-23,
+        "significant": true,
+        "n_queries": 4471,
+        "better": 450,
+        "worse": 811,
+        "n_bootstrap": 10000,
+        "seed": 0
+      }
+    },
+    {
+      "name": "dense:multilingual-e5-large-instruct",
+      "model": "intfloat/multilingual-e5-large-instruct",
+      "settings": {
+        "dim": 1024,
+        "max_seq_length": 512,
+        "query_prefix": "none",
+        "passage_prefix": "none"
+      },
+      "metrics": {
+        "mrr@10": 0.6718143911557015,
+        "ndcg@10": 0.708914437632946,
+        "recall@10": 0.8248713934242898,
+        "recall@50": 0.9107582196376649,
+        "recall@100": 0.931335271751286
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "274baa43b0e13e37fafa6428dbc7938e62e5c439",
+      "timing": {
+        "source": "precomputed passages.npy",
+        "query_embeddings": "precomputed queries.npy"
+      },
+      "compare_to": "intfloat/multilingual-e5-large-instruct",
+      "date": "2026-12-13",
+      "commit": "9100d17-dirty",
+      "significance": {
+        "baseline": "dense:roberta-amharic-text-embedding-base",
+        "metric": "mrr@10",
+        "diff": -0.10297703365249776,
+        "ci95": [
+          -0.11339107315930175,
+          -0.09196194035282049
+        ],
+        "p": 2.877194461812126e-77,
+        "significant": true,
+        "n_queries": 4471,
+        "better": 468,
+        "worse": 1222,
+        "n_bootstrap": 10000,
+        "seed": 0
+      }
+    },
+    {
+      "name": "dense:multilingual-e5-large-instruct+prompts",
+      "model": "intfloat/multilingual-e5-large-instruct",
+      "settings": {
+        "dim": 1024,
+        "max_seq_length": 512,
+        "query_prefix": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: ",
+        "passage_prefix": "none"
+      },
+      "metrics": {
+        "mrr@10": 0.709553098806063,
+        "ndcg@10": 0.7439809585133111,
+        "recall@10": 0.8510400357861776,
+        "recall@50": 0.9250726906732275,
+        "recall@100": 0.9440840975173339
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "274baa43b0e13e37fafa6428dbc7938e62e5c439",
+      "timing": {
+        "source": "precomputed passages.npy",
+        "query_embeddings": "precomputed queries-prompted.npy"
+      },
+      "date": "2026-12-13",
+      "commit": "9100d17-dirty",
+      "significance": {
+        "baseline": "dense:roberta-amharic-text-embedding-base",
+        "metric": "mrr@10",
+        "diff": -0.06523832600213723,
+        "ci95": [
+          -0.0752571598981798,
+          -0.05490415526159767
+        ],
+        "p": 1.588027441622177e-35,
+        "significant": true,
+        "n_queries": 4471,
+        "better": 545,
+        "worse": 1037,
+        "n_bootstrap": 10000,
+        "seed": 0
+      }
     }
   ]
 }

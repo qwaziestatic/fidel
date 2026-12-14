@@ -31,6 +31,14 @@ N_LATENCY = 200
 N_WARMUP = 10
 N_ENCODE = 200
 
+# Models whose latency and RAM are not measured on this laptop: their embeddings come from a
+# GPU, and downloading them (~2.2 GB each) just for timing was ruled out. --all skips their
+# rows, and hybrids built on them; naming a row explicitly still measures it.
+NOT_MEASURED_HERE = (
+    "intfloat/multilingual-e5-large-instruct",
+    "Snowflake/snowflake-arctic-embed-l-v2.0",
+)
+
 
 # ---------------------------------------------------------------- child process (measuring)
 
@@ -217,6 +225,16 @@ def run_child(kind: str, spec: dict) -> dict:
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
+def measured_by_all(name: str, rows: dict[str, dict]) -> bool:
+    """Whether --all measures this row: not if it uses a model in NOT_MEASURED_HERE."""
+    row = rows[name]
+    models = {row["model"]}
+    dense_run = row.get("settings", {}).get("dense_run")
+    if dense_run:
+        models.add(rows[dense_run]["model"] if dense_run in rows else dense_run)
+    return not models & set(NOT_MEASURED_HERE)
+
+
 def dense_spec(row: dict) -> dict:
     from fidel.eval.bench import EMB_DIR
 
@@ -256,7 +274,13 @@ def main() -> None:
     from fidel.eval.results import load_rows, record_cost
 
     rows = {r["name"]: r for r in load_rows()}
-    names = list(rows) if args.all else args.names
+    if args.all:
+        names = [n for n in rows if measured_by_all(n, rows)]
+        for n in rows:
+            if n not in names:
+                print(f"skip {n}: model not measured on this machine (NOT_MEASURED_HERE)")
+    else:
+        names = args.names
     if not names and not args.model_ram:
         parser.error("give row names, --all or --model-ram")
 

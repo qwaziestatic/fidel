@@ -24,7 +24,9 @@ def test_review_covers_both_example_lists(folding):
 def test_review_shown_for_reviewed_examples(folding):
     lines = folding.review_lines(list(folding.REVIEWED_IDS))
     assert lines == folding.REVIEW
-    assert any("Leul Israel" in line for line in lines)
+    text = " ".join(lines)
+    assert "Dagim Tsegaye Israel (project maintainer, native Amharic speaker)" in text
+    assert "Leul" not in text
     assert any("In these 30 examples, folding never merged" in line for line in lines)
 
 

@@ -8,6 +8,7 @@ passages.npy made on a GPU (notebooks/encode_bench.ipynb) is picked up from the 
     uv run python scripts/bench_dense.py --dim 256             # Matryoshka: first 256 values
     uv run python scripts/bench_dense.py --limit 100           # quick check, prints only
     uv run python scripts/bench_dense.py --encode-only         # fill the cache, no scoring
+    uv run python scripts/bench_dense.py --precomputed-only    # never load the model
 """
 
 from __future__ import annotations
@@ -157,9 +158,17 @@ def main() -> None:
     parser.add_argument("--device", default="cpu", help="cpu, cuda or mps")
     parser.add_argument("--shard-size", type=int, default=1024)
     parser.add_argument("--encode-only", action="store_true", help="fill the cache and stop")
+    parser.add_argument(
+        "--precomputed-only",
+        action="store_true",
+        help="use only precomputed passages.npy + query embeddings; fail rather than load the "
+        "model (no download, no CPU encoding)",
+    )
     parser.add_argument("--name", help="row name in results (default: dense:<model>[@dim])")
     parser.add_argument("--note", help="note shown under the results table")
     args = parser.parse_args()
+    if args.precomputed_only and (args.limit or args.encode_only):
+        raise SystemExit("--precomputed-only cannot be combined with --limit or --encode-only")
 
     bench = load_benchmark(limit=args.limit)
     print(bench.describe())
@@ -179,6 +188,13 @@ def main() -> None:
         or query_file is None
         or not (directory / "passages.npy").exists()
     )
+
+    if use_model and args.precomputed_only:
+        missing = "passages.npy" if not (directory / "passages.npy").exists() else "query file"
+        raise SystemExit(
+            f"--precomputed-only: no usable {missing} in {directory} for these settings "
+            "(encode it with notebooks/encode_bench.ipynb); not loading the model"
+        )
 
     model = None
     if use_model:
