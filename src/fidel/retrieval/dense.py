@@ -53,3 +53,28 @@ def search(
         indices.append(top.indices.numpy())
         scores.append(top.values.numpy())
     return np.concatenate(indices), np.concatenate(scores)
+
+
+def resolve_revision(model: str) -> str:
+    """The commit hash of a Hugging Face model: from the Hub, else from the local cache."""
+    try:
+        from huggingface_hub import HfApi
+
+        sha = HfApi().model_info(model).sha
+        if sha:
+            return sha
+    except Exception:
+        pass
+    from huggingface_hub import snapshot_download
+
+    return snapshot_download(model, local_files_only=True).replace("\\", "/").rsplit("/", 1)[-1]
+
+
+def load_model(model: str, revision: str, max_seq_length: int | None = None, device: str = "cpu"):
+    """A sentence-transformers model pinned to one revision."""
+    from sentence_transformers import SentenceTransformer
+
+    st = SentenceTransformer(model, revision=revision, device=device)
+    if max_seq_length:
+        st.max_seq_length = max_seq_length
+    return st

@@ -52,6 +52,24 @@ REVIEW = [
 ]
 
 
+# A Markdown hard line break, marked explicitly. markdown() turns it into exactly two trailing
+# spaces and strips every other trailing space, so the pre-commit trailing-whitespace hook
+# (run with --markdown-linebreak-ext=md, which keeps two-space breaks) never rewrites the report.
+BR = "\x00\n"
+
+
+def markdown(lines: list[str]) -> str:
+    """Join report lines: no trailing whitespace except marked hard breaks, one final newline."""
+    out = []
+    for line in "\n".join(lines).split("\n"):
+        if line.endswith("\x00"):
+            line = line[:-1].rstrip()
+            out.append(line + "  " if line.strip() else "")
+        else:
+            out.append(line.rstrip())
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
 def rank_of(ranking: list[int], target: int) -> int | None:
     try:
         return ranking.index(target) + 1
@@ -181,15 +199,15 @@ def main() -> None:
         for i, r in enumerate(rows[:N_EXAMPLES], 1):
             changes = ", ".join(f"{a}→{b}" for a, b in r["words"].items())
             lines.append(
-                f"{i}. **{r['query']}**  \n"
+                f"{i}. **{r['query'].strip()}**{BR}"
                 f"   rank without folding {show_rank(r['plain'])} → with folding "
-                f"{show_rank(r['fold'])} (query id {r['qid']})  \n"
-                f"   folded query words: {changes}  \n"
+                f"{show_rank(r['fold'])} (query id {r['qid']}){BR}"
+                f"   folded query words: {changes}{BR}"
                 f"   right passage spells: {describe(r['words'], corpus[r['qid']])}"
             )
             if hurt_side and r["top_fold"] is not None and r["top_fold"] != r["qid"]:
                 lines[-1] += (
-                    f"  \n   new top passage (id {r['top_fold']}) spells: "
+                    f"{BR}   new top passage (id {r['top_fold']}) spells: "
                     f"{describe(r['words'], corpus[r['top_fold']])}"
                 )
 
@@ -203,7 +221,7 @@ def main() -> None:
     section("Folding hurt", hurt, hurt_side=True)
     section("Folding helped", helped, hurt_side=False)
 
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    OUT.write_text(markdown(lines), encoding="utf-8", newline="\n")
     print(f"helped {share(helped)}, hurt {share(hurt)}, same {share(same)}")
     print(f"queries with a folded word: {share(with_words)}")
     print(f"wrote {OUT}")

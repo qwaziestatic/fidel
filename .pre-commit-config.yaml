@@ -4,6 +4,8 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
+        # Keep Markdown hard line breaks (two trailing spaces), e.g. in results/*.md.
+        args: [--markdown-linebreak-ext=md]
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-toml

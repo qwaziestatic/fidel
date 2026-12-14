@@ -9,11 +9,16 @@ requires-python = ">=3.11"
 dependencies = [
     "bm25s>=0.2",
     "datasets>=3.0",
+    "mwparserfromhell>=0.6",
     "numpy>=1.26",
+    "pgvector>=0.3",
     "psutil>=5.9",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.0",
     "scipy>=1.11",
     "sentence-transformers>=3.4",
     "torch>=2.4",
+    "tqdm>=4.66",
 ]
 
 [dependency-groups]
@@ -75,6 +80,10 @@ cmd = "docker compose up -d --wait db"
 [tool.poe.tasks.db-down]
 help = "Stop Postgres (the data volume is kept)"
 cmd = "docker compose down"
+
+[tool.poe.tasks.migrate]
+help = "Apply the SQL migrations in migrations/ to the database (EMBED_DIM sets the vector size)"
+cmd = "python -m fidel.db.migrate"
 
 [tool.poe.tasks.bench-cpu]
 help = "Re-run every benchmark row (GPU-made embeddings must be in data/bench/emb/), then latency and RAM"

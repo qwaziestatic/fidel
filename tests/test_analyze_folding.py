@@ -42,3 +42,23 @@ def test_review_withheld_for_other_examples(folding, change):
     lines = folding.review_lines(change(list(folding.REVIEWED_IDS)))
     assert lines != folding.REVIEW
     assert any("need a new review" in line for line in lines)
+
+
+def test_markdown_keeps_only_marked_hard_breaks(folding):
+    br = folding.BR
+    text = folding.markdown(
+        ["# Title   ", "", f"1. **query **{br}   rank 3 → 1 \t{br}   words: a→b  ", "end  "]
+    )
+    assert text == "# Title\n\n1. **query **  \n   rank 3 → 1  \n   words: a→b\nend\n"
+
+
+def test_markdown_output_is_stable_under_the_whitespace_hook(folding):
+    """Mimic pre-commit's trailing-whitespace with --markdown-linebreak-ext=md: no change."""
+    br = folding.BR
+    text = folding.markdown(["a  ", f"b{br}c", "", f"{br}d", "e  "])
+    for line in text.split("\n"):
+        stripped = line.rstrip()
+        assert line in (stripped, stripped + "  ")
+        if line != stripped:
+            assert line.endswith("  ") and not line.endswith("   ") and stripped
+    assert text.endswith("\n") and not text.endswith("\n\n")

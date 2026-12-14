@@ -44,141 +44,141 @@ speaker), who checked all 30 examples below:
 
 ## Folding hurt
 
-1. **የአሰላ ኅብረት ከ20 ዓመት በታች ቡድን የመፍረስ አደጋ ተጋርጦበታል**
-   rank without folding 1 → with folding 26 (query id 26801)
-   folded query words: ኅብረት→ህብረት, ዓመት→ኣመት
-   right passage spells: ህብረት: ኅብረት; ኣመት: ዓመት
+1. **የአሰላ ኅብረት ከ20 ዓመት በታች ቡድን የመፍረስ አደጋ ተጋርጦበታል**  
+   rank without folding 1 → with folding 26 (query id 26801)  
+   folded query words: ኅብረት→ህብረት, ዓመት→ኣመት  
+   right passage spells: ህብረት: ኅብረት; ኣመት: ዓመት  
    new top passage (id 25371) spells: ህብረት: absent; ኣመት: ዓመት
-2. **የአውሮፓ ኅብረት ከኢትዮጵያ ጋር ያለው ግንኙነት ተጠናክሮ እንደሚቀጥል አስታወቀ**
-   rank without folding 1 → with folding 9 (query id 17575)
-   folded query words: ኅብረት→ህብረት
-   right passage spells: ህብረት: ኅብረት
+2. **የአውሮፓ ኅብረት ከኢትዮጵያ ጋር ያለው ግንኙነት ተጠናክሮ እንደሚቀጥል አስታወቀ**  
+   rank without folding 1 → with folding 9 (query id 17575)  
+   folded query words: ኅብረት→ህብረት  
+   right passage spells: ህብረት: ኅብረት  
    new top passage (id 43250) spells: ህብረት: ህብረት
-3. **ኅዳሴ ኃይል ማመንጨት ይጀምራል**
-   rank without folding 1 → with folding 8 (query id 31784)
-   folded query words: ኅዳሴ→ህዳሴ, ኃይል→ሃይል
-   right passage spells: ህዳሴ: ኅዳሴ; ሃይል: ኃይል
+3. **ኅዳሴ ኃይል ማመንጨት ይጀምራል**  
+   rank without folding 1 → with folding 8 (query id 31784)  
+   folded query words: ኅዳሴ→ህዳሴ, ኃይል→ሃይል  
+   right passage spells: ህዳሴ: ኅዳሴ; ሃይል: ኃይል  
    new top passage (id 41378) spells: ህዳሴ: absent; ሃይል: ሃይል / ኃይል
-4. **በሳዑዲ አረቢያ እሥር ቤቶች የሚገኙ ኢትዮጵያውያን አቤቱታ**
-   rank without folding 1 → with folding 7 (query id 33190)
-   folded query words: በሳዑዲ→በሳኡዲ, እሥር→እስር
-   right passage spells: በሳኡዲ: በሳዑዲ; እስር: እሥር / እስር
+4. **በሳዑዲ አረቢያ እሥር ቤቶች የሚገኙ ኢትዮጵያውያን አቤቱታ**  
+   rank without folding 1 → with folding 7 (query id 33190)  
+   folded query words: በሳዑዲ→በሳኡዲ, እሥር→እስር  
+   right passage spells: በሳኡዲ: በሳዑዲ; እስር: እሥር / እስር  
    new top passage (id 10528) spells: በሳኡዲ: በሳኡዲ / በሳዑዲ; እስር: እስር
-5. **“የሕዝብ ፕሬዚዳንት?” ኦዲንጋ ቃለ¬¬¬¬ መሃላ ፈፀሙ**
-   rank without folding 1 → with folding 4 (query id 33693)
-   folded query words: የሕዝብ→የህዝብ, ፈፀሙ→ፈጸሙ
-   right passage spells: የህዝብ: absent; ፈጸሙ: absent
+5. **“የሕዝብ ፕሬዚዳንት?” ኦዲንጋ ቃለ¬¬¬¬ መሃላ ፈፀሙ**  
+   rank without folding 1 → with folding 4 (query id 33693)  
+   folded query words: የሕዝብ→የህዝብ, ፈፀሙ→ፈጸሙ  
+   right passage spells: የህዝብ: absent; ፈጸሙ: absent  
    new top passage (id 33694) spells: የህዝብ: absent; ፈጸሙ: absent
-6. **የሴቶች ገፅ | ቆይታ ከመዲና ዐወል ጋር…**
-   rank without folding 1 → with folding 4 (query id 24053)
-   folded query words: ገፅ→ገጽ, ዐወል→አወል
-   right passage spells: ገጽ: ገፅ; አወል: ዐወል
+6. **የሴቶች ገፅ | ቆይታ ከመዲና ዐወል ጋር…**  
+   rank without folding 1 → with folding 4 (query id 24053)  
+   folded query words: ገፅ→ገጽ, ዐወል→አወል  
+   right passage spells: ገጽ: ገፅ; አወል: ዐወል  
    new top passage (id 29926) spells: ገጽ: ገፅ; አወል: አወል
-7. **የባሕል ቤት ለኢትዮጵያ - በክሊቭላንድ**
-   rank without folding 1 → with folding 4 (query id 32026)
-   folded query words: የባሕል→የባህል
-   right passage spells: የባህል: የባሕል
+7. **የባሕል ቤት ለኢትዮጵያ - በክሊቭላንድ**  
+   rank without folding 1 → with folding 4 (query id 32026)  
+   folded query words: የባሕል→የባህል  
+   right passage spells: የባህል: የባሕል  
    new top passage (id 35782) spells: የባህል: absent
-8. **የአርባ ምንጭ ዩኒቨርሲቲ የሕክምና ዶክተሮችን አስመረቀ**
-   rank without folding 1 → with folding 4 (query id 43767)
-   folded query words: የሕክምና→የህክምና
-   right passage spells: የህክምና: የሕክምና
+8. **የአርባ ምንጭ ዩኒቨርሲቲ የሕክምና ዶክተሮችን አስመረቀ**  
+   rank without folding 1 → with folding 4 (query id 43767)  
+   folded query words: የሕክምና→የህክምና  
+   right passage spells: የህክምና: የሕክምና  
    new top passage (id 42814) spells: የህክምና: የህክምና
-9. **የመረጃ ሣጥኑ ርክክብ ተፈፀመ**
-   rank without folding 1 → with folding 4 (query id 32197)
-   folded query words: ሣጥኑ→ሳጥኑ, ተፈፀመ→ተፈጸመ
-   right passage spells: ሳጥኑ: absent; ተፈጸመ: absent
+9. **የመረጃ ሣጥኑ ርክክብ ተፈፀመ**  
+   rank without folding 1 → with folding 4 (query id 32197)  
+   folded query words: ሣጥኑ→ሳጥኑ, ተፈፀመ→ተፈጸመ  
+   right passage spells: ሳጥኑ: absent; ተፈጸመ: absent  
    new top passage (id 42976) spells: ሳጥኑ: ሳጥኑ; ተፈጸመ: absent
-10. **የቅዱስ ጊዮርጊስ ደጋፊዎች ተቃውሞ እና የአሰልጣኙ ቀጣይ ዕጣ ፈንታ**
-   rank without folding 1 → with folding 3 (query id 24890)
-   folded query words: ዕጣ→እጣ
-   right passage spells: እጣ: ዕጣ
+10. **የቅዱስ ጊዮርጊስ ደጋፊዎች ተቃውሞ እና የአሰልጣኙ ቀጣይ ዕጣ ፈንታ**  
+   rank without folding 1 → with folding 3 (query id 24890)  
+   folded query words: ዕጣ→እጣ  
+   right passage spells: እጣ: ዕጣ  
    new top passage (id 27896) spells: እጣ: እጣ / ዕጣ
-11. **ኢትዮጵያ በድህረ ኮቪድ-19 ወረርሽኝ ከሚጎበኙ ሰባት ሃገራት አንዷ ትሆናለች-ፎርብስ መፅሄት**
-   rank without folding 1 → with folding 3 (query id 14100)
-   folded query words: መፅሄት→መጽሄት
-   right passage spells: መጽሄት: መፅሄት
+11. **ኢትዮጵያ በድህረ ኮቪድ-19 ወረርሽኝ ከሚጎበኙ ሰባት ሃገራት አንዷ ትሆናለች-ፎርብስ መፅሄት**  
+   rank without folding 1 → with folding 3 (query id 14100)  
+   folded query words: መፅሄት→መጽሄት  
+   right passage spells: መጽሄት: መፅሄት  
    new top passage (id 13982) spells: መጽሄት: መጽሄት
-12. **በመተከል ዞን በተለያዩ ወረዳዎች እየተንቀሳቀሱ ሽብር ሲፈጥሩ በነበሩ 14 የጥፋት ኃይሎች ላይ እርምጃ መወሰዱ ተገለጸ፡፡**
-   rank without folding 1 → with folding 3 (query id 8589)
-   folded query words: ኃይሎች→ሃይሎች
-   right passage spells: ሃይሎች: ኃይሎች
+12. **በመተከል ዞን በተለያዩ ወረዳዎች እየተንቀሳቀሱ ሽብር ሲፈጥሩ በነበሩ 14 የጥፋት ኃይሎች ላይ እርምጃ መወሰዱ ተገለጸ፡፡**  
+   rank without folding 1 → with folding 3 (query id 8589)  
+   folded query words: ኃይሎች→ሃይሎች  
+   right passage spells: ሃይሎች: ኃይሎች  
    new top passage (id 12263) spells: ሃይሎች: ኃይሎች
-13. **ምክር ቤቱ የሶስት ሚኒስትሮችን ሹመት አፀደቀ**
-   rank without folding 1 → with folding 3 (query id 15490)
-   folded query words: አፀደቀ→አጸደቀ
-   right passage spells: አጸደቀ: አፀደቀ
+13. **ምክር ቤቱ የሶስት ሚኒስትሮችን ሹመት አፀደቀ**  
+   rank without folding 1 → with folding 3 (query id 15490)  
+   folded query words: አፀደቀ→አጸደቀ  
+   right passage spells: አጸደቀ: አፀደቀ  
    new top passage (id 18165) spells: አጸደቀ: አፀደቀ
-14. **ተጨማሪ 109 ሰዎች የኮሮና ቫይረስ ተገኘባቸው፤ በበሽታው ምክንያት የተጨማሪ 1 ሰው ሕይወት አልፏዋል**
-   rank without folding 1 → with folding 2 (query id 6625)
-   folded query words: ሕይወት→ህይወት
-   right passage spells: ህይወት: ሕይወት
+14. **ተጨማሪ 109 ሰዎች የኮሮና ቫይረስ ተገኘባቸው፤ በበሽታው ምክንያት የተጨማሪ 1 ሰው ሕይወት አልፏዋል**  
+   rank without folding 1 → with folding 2 (query id 6625)  
+   folded query words: ሕይወት→ህይወት  
+   right passage spells: ህይወት: ሕይወት  
    new top passage (id 6637) spells: ህይወት: ህይወት
-15. **በአዲስ አበባ የአሽከርካሪዎች ሥልጠና በተለየ መንገድ ሊሰጥ ነው**
-   rank without folding 1 → with folding 2 (query id 22264)
-   folded query words: ሥልጠና→ስልጠና
-   right passage spells: ስልጠና: ሥልጠና
+15. **በአዲስ አበባ የአሽከርካሪዎች ሥልጠና በተለየ መንገድ ሊሰጥ ነው**  
+   rank without folding 1 → with folding 2 (query id 22264)  
+   folded query words: ሥልጠና→ስልጠና  
+   right passage spells: ስልጠና: ሥልጠና  
    new top passage (id 5308) spells: ስልጠና: ስልጠና
 
 ## Folding helped
 
-1. **በስድስት ወራት ውስጥ ከ3ሺ በላይ የህብረት ሥራ ማህበራት ተቋቋሙ**
-   rank without folding 6 → with folding 1 (query id 41163)
-   folded query words: ሥራ→ስራ
+1. **በስድስት ወራት ውስጥ ከ3ሺ በላይ የህብረት ሥራ ማህበራት ተቋቋሙ**  
+   rank without folding 6 → with folding 1 (query id 41163)  
+   folded query words: ሥራ→ስራ  
    right passage spells: ስራ: ሥራ
-2. **ተመድ በኢትዮጵያ የሚፈፀሙ ማህበረሰብ ተኮር ጥቃቶች እንዳሳሰበው ገለፀ**
-   rank without folding 4 → with folding 1 (query id 31607)
-   folded query words: የሚፈፀሙ→የሚፈጸሙ, ገለፀ→ገለጸ
+2. **ተመድ በኢትዮጵያ የሚፈፀሙ ማህበረሰብ ተኮር ጥቃቶች እንዳሳሰበው ገለፀ**  
+   rank without folding 4 → with folding 1 (query id 31607)  
+   folded query words: የሚፈፀሙ→የሚፈጸሙ, ገለፀ→ገለጸ  
    right passage spells: የሚፈጸሙ: የሚፈጸሙ; ገለጸ: absent
-3. **ጠ/ሚ ዶ/ር ዐቢይ ለ1 ሺህ 441ኛው የኢድ አል አድሀ በዓል የእንኳን አደረሳችሁ መልእክት አስተላለፉ**
-   rank without folding 4 → with folding 1 (query id 13515)
-   folded query words: ዐቢይ→አቢይ, በዓል→በኣል
+3. **ጠ/ሚ ዶ/ር ዐቢይ ለ1 ሺህ 441ኛው የኢድ አል አድሀ በዓል የእንኳን አደረሳችሁ መልእክት አስተላለፉ**  
+   rank without folding 4 → with folding 1 (query id 13515)  
+   folded query words: ዐቢይ→አቢይ, በዓል→በኣል  
    right passage spells: አቢይ: ዐቢይ; በኣል: በዓል
-4. **በተጠናቀቀው የበጀት ዓመት 6ሺ 863 መሠረታዊ የህብረት ሥራ ማህበራት መቋቋማቸው ተገለጸ**
-   rank without folding 4 → with folding 1 (query id 41743)
-   folded query words: ዓመት→ኣመት, መሠረታዊ→መሰረታዊ, ሥራ→ስራ
+4. **በተጠናቀቀው የበጀት ዓመት 6ሺ 863 መሠረታዊ የህብረት ሥራ ማህበራት መቋቋማቸው ተገለጸ**  
+   rank without folding 4 → with folding 1 (query id 41743)  
+   folded query words: ዓመት→ኣመት, መሠረታዊ→መሰረታዊ, ሥራ→ስራ  
    right passage spells: ኣመት: ዓመት; መሰረታዊ: መሠረታዊ; ስራ: ሥራ
-5. **የኢትዮጵያ ዋንጫ ፍፃሜ | ቅዱስ ጊዮርጊስ ከ መከላከያ – ቀጥታ የጽሁፍ ስርጭት**
-   rank without folding 4 → with folding 1 (query id 27999)
-   folded query words: ፍፃሜ→ፍጻሜ
+5. **የኢትዮጵያ ዋንጫ ፍፃሜ | ቅዱስ ጊዮርጊስ ከ መከላከያ – ቀጥታ የጽሁፍ ስርጭት**  
+   rank without folding 4 → with folding 1 (query id 27999)  
+   folded query words: ፍፃሜ→ፍጻሜ  
    right passage spells: ፍጻሜ: ፍጻሜ / ፍፃሜ
-6. **የሕግ የበላይነት ባለመከበሩ፣ እንደ አገር ከተመዘገቡት ድሎች ያመለጡት ዕድሎች በእጅጉ የበዙ መሆናቸው ተገለፀ**
-   rank without folding 3 → with folding 1 (query id 284)
-   folded query words: የሕግ→የህግ, ዕድሎች→እድሎች, ተገለፀ→ተገለጸ
+6. **የሕግ የበላይነት ባለመከበሩ፣ እንደ አገር ከተመዘገቡት ድሎች ያመለጡት ዕድሎች በእጅጉ የበዙ መሆናቸው ተገለፀ**  
+   rank without folding 3 → with folding 1 (query id 284)  
+   folded query words: የሕግ→የህግ, ዕድሎች→እድሎች, ተገለፀ→ተገለጸ  
    right passage spells: የህግ: የህግ; እድሎች: ዕድሎች; ተገለጸ: absent
-7. **የሕዳሴ ግድብ እና የግብፅ ተለዋዋጭ አቋም**
-   rank without folding 3 → with folding 1 (query id 3240)
-   folded query words: የሕዳሴ→የህዳሴ, የግብፅ→የግብጽ
+7. **የሕዳሴ ግድብ እና የግብፅ ተለዋዋጭ አቋም**  
+   rank without folding 3 → with folding 1 (query id 3240)  
+   folded query words: የሕዳሴ→የህዳሴ, የግብፅ→የግብጽ  
    right passage spells: የህዳሴ: የህዳሴ; የግብጽ: የግብፅ
-8. **ለግብዓት ግዢ የሚወጣውን 160 ቢሊዮን ብር ለማስቀረት እየተሠራ ነው**
-   rank without folding 3 → with folding 1 (query id 4390)
-   folded query words: ለግብዓት→ለግብኣት, እየተሠራ→እየተሰራ
+8. **ለግብዓት ግዢ የሚወጣውን 160 ቢሊዮን ብር ለማስቀረት እየተሠራ ነው**  
+   rank without folding 3 → with folding 1 (query id 4390)  
+   folded query words: ለግብዓት→ለግብኣት, እየተሠራ→እየተሰራ  
    right passage spells: ለግብኣት: absent; እየተሰራ: እየተሰራ
-9. **ርዕሰ መሥተዳድሩ እና ልዑካቸው ሞጣ ከተማ ላይ ጉዳት የደረሰባቸውን መስጊዶች እየጎበኙ ነው።**
-   rank without folding 2 → with folding 1 (query id 9780)
-   folded query words: ርዕሰ→ርእሰ, መሥተዳድሩ→መስተዳድሩ, ልዑካቸው→ልኡካቸው
+9. **ርዕሰ መሥተዳድሩ እና ልዑካቸው ሞጣ ከተማ ላይ ጉዳት የደረሰባቸውን መስጊዶች እየጎበኙ ነው።**  
+   rank without folding 2 → with folding 1 (query id 9780)  
+   folded query words: ርዕሰ→ርእሰ, መሥተዳድሩ→መስተዳድሩ, ልዑካቸው→ልኡካቸው  
    right passage spells: ርእሰ: ርዕሰ; መስተዳድሩ: መስተዳድሩ; ልኡካቸው: absent
-10. **የግብጽ የውጭ ጉዳይ  ሚንስትርና  የደህንነት ቢሮ ኃላፊ  በሁለትዮሽ ግንኙነት ዙሪያ ውይይት ለማድረግ ዛሬ አዲስ አበባ  ይገባሉ**
-   rank without folding 2 → with folding 1 (query id 37159)
-   folded query words: ኃላፊ→ሃላፊ
+10. **የግብጽ የውጭ ጉዳይ  ሚንስትርና  የደህንነት ቢሮ ኃላፊ  በሁለትዮሽ ግንኙነት ዙሪያ ውይይት ለማድረግ ዛሬ አዲስ አበባ  ይገባሉ**  
+   rank without folding 2 → with folding 1 (query id 37159)  
+   folded query words: ኃላፊ→ሃላፊ  
    right passage spells: ሃላፊ: absent
-11. **የቡሩንዲ መንግስት የጦር መሣሪያ አሰሳ እያካሄደ ነው**
-   rank without folding 2 → with folding 1 (query id 34254)
-   folded query words: መሣሪያ→መሳሪያ
+11. **የቡሩንዲ መንግስት የጦር መሣሪያ አሰሳ እያካሄደ ነው**  
+   rank without folding 2 → with folding 1 (query id 34254)  
+   folded query words: መሣሪያ→መሳሪያ  
    right passage spells: መሳሪያ: መሣሪያ
-12. **የፕሬዚዳንታዊ የምረጡኝ ዘመቻ የመጨረሻ ሰዓታት**
-   rank without folding 2 → with folding 1 (query id 36088)
-   folded query words: ሰዓታት→ሰኣታት
+12. **የፕሬዚዳንታዊ የምረጡኝ ዘመቻ የመጨረሻ ሰዓታት**  
+   rank without folding 2 → with folding 1 (query id 36088)  
+   folded query words: ሰዓታት→ሰኣታት  
    right passage spells: ሰኣታት: ሠዓታት
-13. **ጠቅላይ ሚኒስትር ዐብይ ትምህርት ቤቶች እንዲዘጉ ወሰኑ**
-   rank without folding 2 → with folding 1 (query id 6696)
-   folded query words: ዐብይ→አብይ
+13. **ጠቅላይ ሚኒስትር ዐብይ ትምህርት ቤቶች እንዲዘጉ ወሰኑ**  
+   rank without folding 2 → with folding 1 (query id 6696)  
+   folded query words: ዐብይ→አብይ  
    right passage spells: አብይ: absent
-14. **ህብረተሰቡ የፀረ-ኪራይ ሰብሳቢነት ትግሉን ከዳር እንዲያደርስ ጥሪ ቀረበ**
-   rank without folding 2 → with folding 1 (query id 38408)
-   folded query words: የፀረ→የጸረ
+14. **ህብረተሰቡ የፀረ-ኪራይ ሰብሳቢነት ትግሉን ከዳር እንዲያደርስ ጥሪ ቀረበ**  
+   rank without folding 2 → with folding 1 (query id 38408)  
+   folded query words: የፀረ→የጸረ  
    right passage spells: የጸረ: የጸረ
-15. **የአሜሪካ ምርጫ የሕዳሴ ግድብ ፖለቲካን እንዴት ሊቀይር ይችላል?**
-   rank without folding 2 → with folding 1 (query id 10480)
-   folded query words: የሕዳሴ→የህዳሴ
+15. **የአሜሪካ ምርጫ የሕዳሴ ግድብ ፖለቲካን እንዴት ሊቀይር ይችላል?**  
+   rank without folding 2 → with folding 1 (query id 10480)  
+   folded query words: የሕዳሴ→የህዳሴ  
    right passage spells: የህዳሴ: የሕዳሴ

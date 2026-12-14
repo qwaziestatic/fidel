@@ -3,6 +3,8 @@
 import hashlib
 import importlib.util
 import json
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -70,7 +72,10 @@ def test_precomputed_only_refuses_to_load_the_model(bench_dense, monkeypatch, tm
     def no_model(*args, **kwargs):
         raise AssertionError("the model must not be loaded")
 
-    monkeypatch.setattr("sentence_transformers.SentenceTransformer", no_model)
+    # A stand-in module: importing the real sentence-transformers takes ~40 s.
+    fake = types.ModuleType("sentence_transformers")
+    fake.SentenceTransformer = no_model
+    monkeypatch.setitem(sys.modules, "sentence_transformers", fake)
     with pytest.raises(SystemExit, match=r"--precomputed-only: no usable passages\.npy"):
         _run_main(bench_dense, monkeypatch, tmp_path, "--precomputed-only")
 
