@@ -659,6 +659,91 @@
         "n_bootstrap": 10000,
         "seed": 0
       }
+    },
+    {
+      "name": "dense:snowflake-arctic-embed-l-v2.0",
+      "model": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "settings": {
+        "dim": 1024,
+        "max_seq_length": 1024,
+        "query_prefix": "none",
+        "passage_prefix": "none"
+      },
+      "metrics": {
+        "mrr@10": 0.6590025490551111,
+        "ndcg@10": 0.7006449708884848,
+        "recall@10": 0.8311339745023485,
+        "recall@50": 0.9217177365242675,
+        "recall@100": 0.9422947886378886
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+      "timing": {
+        "source": "precomputed passages.npy",
+        "query_embeddings": "precomputed queries.npy"
+      },
+      "compare_to": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "date": "2026-12-14",
+      "commit": "db7d17a",
+      "significance": {
+        "baseline": "dense:roberta-amharic-text-embedding-base",
+        "metric": "mrr@10",
+        "diff": -0.11578887575308959,
+        "ci95": [
+          -0.12695268094563555,
+          -0.10426115122855226
+        ],
+        "p": 4.6734897364246456e-86,
+        "significant": true,
+        "n_queries": 4471,
+        "better": 510,
+        "worse": 1344,
+        "n_bootstrap": 10000,
+        "seed": 0
+      }
+    },
+    {
+      "name": "dense:snowflake-arctic-embed-l-v2.0+prompts",
+      "model": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "settings": {
+        "dim": 1024,
+        "max_seq_length": 1024,
+        "query_prefix": "query: ",
+        "passage_prefix": "none"
+      },
+      "metrics": {
+        "mrr@10": 0.720549182917782,
+        "ndcg@10": 0.7569191272830994,
+        "recall@10": 0.8702751062402148,
+        "recall@50": 0.9400581525385819,
+        "recall@100": 0.9575039141131738
+      },
+      "n_queries": 4471,
+      "n_corpus": 44708,
+      "model_revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+      "timing": {
+        "source": "precomputed passages.npy",
+        "query_embeddings": "precomputed queries-prompted.npy"
+      },
+      "date": "2026-12-14",
+      "commit": "db7d17a",
+      "significance": {
+        "baseline": "dense:roberta-amharic-text-embedding-base",
+        "metric": "mrr@10",
+        "diff": -0.05424224189041903,
+        "ci95": [
+          -0.06489737656786417,
+          -0.04341221691464926
+        ],
+        "p": 7.339641569715716e-23,
+        "significant": true,
+        "n_queries": 4471,
+        "better": 624,
+        "worse": 1043,
+        "n_bootstrap": 10000,
+        "seed": 0
+      }
     }
   ]
 }
