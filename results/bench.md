@@ -18,41 +18,41 @@ Significance).
 
 | Config | mrr@10 | ndcg@10 | recall@10 | recall@50 | recall@100 | p50 ms | p95 ms | Peak RAM MB | CPU passages/s | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|
-| bm25 | 0.676 † | 0.706 | 0.803 | 0.875 | 0.903 | 0.7 | 2.6 | 199 | 727.0 | 0cf7a28-dirty |
-| bm25:no-fold | 0.683 † | 0.713 | 0.808 | 0.876 | 0.904 | 0.5 | 2.2 | 201 | 627.9 | 0cf7a28-dirty |
-| bm25:fourth-order | 0.673 † | 0.703 | 0.799 | 0.875 | 0.903 | 0.9 | 3.8 | 198 | 635.1 | 0cf7a28-dirty |
-| bm25:no-normalize | 0.682 † | 0.712 | 0.807 | 0.875 | 0.903 | 0.7 | 2.6 | 201 | 1049.5 | 0cf7a28-dirty |
-| dense:roberta-amharic-text-embedding-base | 0.775 | 0.808 | 0.913 | 0.964 | 0.979 | 58.8 | 70.7 | 1,181 | 1.2 | 0cf7a28-dirty |
-| dense:roberta-amharic-text-embedding-base@256 | 0.769 † | 0.802 | 0.907 | 0.962 | 0.975 | 53.9 | 66.5 | 1,094 | 1.2 | 0cf7a28-dirty |
-| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | 0.780 | 0.811 | 0.908 | 0.973 | 0.983 | 63.9 | 80.5 | 1,327 | 1.5 | e336ec8-dirty |
-| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | 0.805 † | 0.835 | 0.930 | 0.974 | 0.984 | 58.5 | 72.5 | 1,326 | 1.5 | e336ec8-dirty |
-| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.782 | 0.812 | 0.909 | 0.973 | 0.983 | 58.8 | 71.0 | 1,328 | 1.5 | e336ec8-dirty |
-| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.806 † | 0.837 | 0.930 | 0.974 | 0.985 | 56.6 | 72.2 | 1,328 | 1.5 | e336ec8-dirty |
-| dense:roberta-amharic-text-embedding-medium | 0.735 † | 0.771 | 0.884 | 0.955 | 0.971 | 57.1 | 95.9 | 833 | 2.5 | 9100d17 |
-| dense:multilingual-e5-large-instruct | 0.672 † | 0.709 | 0.825 | 0.911 | 0.931 | – | – | – | – | 9100d17-dirty |
-| dense:multilingual-e5-large-instruct+prompts | 0.710 † | 0.744 | 0.851 | 0.925 | 0.944 | – | – | – | – | 9100d17-dirty |
-| dense:snowflake-arctic-embed-l-v2.0 | 0.659 † | 0.701 | 0.831 | 0.922 | 0.942 | – | – | – | – | db7d17a |
-| dense:snowflake-arctic-embed-l-v2.0+prompts | 0.721 † | 0.757 | 0.870 | 0.940 | 0.958 | – | – | – | – | db7d17a |
+| bm25 | 0.676 † | 0.706 | 0.803 | 0.875 | 0.903 | 0.9 | 3.1 | 199 | 807.0 | 0f844ef |
+| bm25:no-fold | 0.683 † | 0.713 | 0.808 | 0.876 | 0.904 | 0.5 | 2.2 | 201 | 929.5 | 0f844ef |
+| bm25:fourth-order | 0.673 † | 0.703 | 0.799 | 0.875 | 0.903 | 0.5 | 2.3 | 199 | 796.9 | 0f844ef |
+| bm25:no-normalize | 0.682 † | 0.712 | 0.807 | 0.875 | 0.903 | 0.6 | 2.3 | 201 | 680.5 | 0f844ef |
+| dense:roberta-amharic-text-embedding-base | 0.775 | 0.808 | 0.913 | 0.964 | 0.979 | 61.9 | 82.1 | 1,182 | 1.4 | 0f844ef |
+| dense:roberta-amharic-text-embedding-base@256 | 0.769 † | 0.802 | 0.907 | 0.962 | 0.975 | 54.6 | 72.2 | 1,094 | 1.4 | 0f844ef |
+| dense:roberta-amharic-text-embedding-medium | 0.735 † | 0.771 | 0.884 | 0.955 | 0.971 | 25.5 | 30.5 | 832 | 4.1 | 0f844ef |
+| dense:multilingual-e5-large-instruct | 0.672 † | 0.709 | 0.825 | 0.911 | 0.931 | – | – | – | – | 0f844ef |
+| dense:multilingual-e5-large-instruct+prompts | 0.710 † | 0.744 | 0.851 | 0.925 | 0.944 | – | – | – | – | 0f844ef |
+| dense:snowflake-arctic-embed-l-v2.0 | 0.659 † | 0.701 | 0.831 | 0.922 | 0.942 | – | – | – | – | 0f844ef |
+| dense:snowflake-arctic-embed-l-v2.0+prompts | 0.721 † | 0.757 | 0.870 | 0.940 | 0.958 | – | – | – | – | 0f844ef |
+| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | 0.780 | 0.811 | 0.908 | 0.973 | 0.983 | 63.2 | 83.2 | 1,326 | 1.4 | 0f844ef |
+| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | 0.805 † | 0.835 | 0.930 | 0.974 | 0.984 | 63.5 | 79.2 | 1,326 | 1.4 | 0f844ef |
+| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.782 | 0.812 | 0.909 | 0.973 | 0.983 | 72.3 | 94.1 | 1,328 | 1.4 | 0f844ef |
+| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | 0.806 † | 0.837 | 0.930 | 0.974 | 0.985 | 78.7 | 92.8 | 1,328 | 1.4 | 0f844ef |
 
 ## Settings
 
 | Config | Model | Settings | Queries | Passages | Date |
 |---|---|---|---|---|---|
-| bm25 | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=True, fold_fourth_order=False, normalize_text=True | 4,471 | 44,708 | 2026-12-13 |
-| bm25:no-fold | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=False, fold_fourth_order=False, normalize_text=True | 4,471 | 44,708 | 2026-12-13 |
-| bm25:fourth-order | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=True, fold_fourth_order=True, normalize_text=True | 4,471 | 44,708 | 2026-12-13 |
-| bm25:no-normalize | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=False, fold_fourth_order=False, normalize_text=False | 4,471 | 44,708 | 2026-12-13 |
-| dense:roberta-amharic-text-embedding-base | rasyosef/roberta-amharic-text-embedding-base | dim=768, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
-| dense:roberta-amharic-text-embedding-base@256 | rasyosef/roberta-amharic-text-embedding-base | dim=256, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
-| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
-| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
-| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
-| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-13 |
-| dense:roberta-amharic-text-embedding-medium | rasyosef/roberta-amharic-text-embedding-medium | dim=512, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
-| dense:multilingual-e5-large-instruct | intfloat/multilingual-e5-large-instruct | dim=1024, max_seq_length=512, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
-| dense:multilingual-e5-large-instruct+prompts | intfloat/multilingual-e5-large-instruct | dim=1024, max_seq_length=512, query_prefix=Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: , passage_prefix=none | 4,471 | 44,708 | 2026-12-13 |
+| bm25 | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=True, fold_fourth_order=False, normalize_text=True | 4,471 | 44,708 | 2026-12-14 |
+| bm25:no-fold | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=False, fold_fourth_order=False, normalize_text=True | 4,471 | 44,708 | 2026-12-14 |
+| bm25:fourth-order | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=True, fold_fourth_order=True, normalize_text=True | 4,471 | 44,708 | 2026-12-14 |
+| bm25:no-normalize | bm25 | library=bm25s 0.3.17, k1=1.5, b=0.75, fold_homophones=False, fold_fourth_order=False, normalize_text=False | 4,471 | 44,708 | 2026-12-14 |
+| dense:roberta-amharic-text-embedding-base | rasyosef/roberta-amharic-text-embedding-base | dim=768, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
+| dense:roberta-amharic-text-embedding-base@256 | rasyosef/roberta-amharic-text-embedding-base | dim=256, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
+| dense:roberta-amharic-text-embedding-medium | rasyosef/roberta-amharic-text-embedding-medium | dim=512, max_seq_length=510, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
+| dense:multilingual-e5-large-instruct | intfloat/multilingual-e5-large-instruct | dim=1024, max_seq_length=512, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
+| dense:multilingual-e5-large-instruct+prompts | intfloat/multilingual-e5-large-instruct | dim=1024, max_seq_length=512, query_prefix=Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: , passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
 | dense:snowflake-arctic-embed-l-v2.0 | Snowflake/snowflake-arctic-embed-l-v2.0 | dim=1024, max_seq_length=1024, query_prefix=none, passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
 | dense:snowflake-arctic-embed-l-v2.0+prompts | Snowflake/snowflake-arctic-embed-l-v2.0 | dim=1024, max_seq_length=1024, query_prefix=query: , passage_prefix=none | 4,471 | 44,708 | 2026-12-14 |
+| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-14 |
+| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | bm25 + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-14 |
+| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=rrf, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, k=60, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-14 |
+| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | bm25:no-fold + dense:roberta-amharic-text-embedding-base | method=weighted, sparse_run=bm25:no-fold, dense_run=dense:roberta-amharic-text-embedding-base, weights(sparse,dense)=0.5,0.5, depth=top 100 each, tuned=no | 4,471 | 44,708 | 2026-12-14 |
 
 ## Compared with the published numbers
 
@@ -82,15 +82,15 @@ Better / worse = queries where the row's reciprocal rank is higher / lower.
 | bm25:fourth-order | -0.1020 | [-0.1140, -0.0897] | <1e-4 | 534 / 1,289 | yes † |
 | bm25:no-normalize | -0.0927 | [-0.1048, -0.0804] | <1e-4 | 545 / 1,246 | yes † |
 | dense:roberta-amharic-text-embedding-base@256 | -0.0060 | [-0.0097, -0.0023] | 0.0013 | 262 / 384 | yes † |
-| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | +0.0053 | [-0.0037, +0.0144] | 0.25 | 718 / 663 | no |
-| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | +0.0298 | [+0.0217, +0.0382] | <1e-4 | 678 / 587 | yes † |
-| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0069 | [-0.0022, +0.0160] | 0.13 | 721 / 655 | no |
-| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0316 | [+0.0234, +0.0400] | <1e-4 | 680 / 581 | yes † |
 | dense:roberta-amharic-text-embedding-medium | -0.0396 | [-0.0472, -0.0319] | <1e-4 | 450 / 811 | yes † |
 | dense:multilingual-e5-large-instruct | -0.1030 | [-0.1134, -0.0920] | <1e-4 | 468 / 1,222 | yes † |
 | dense:multilingual-e5-large-instruct+prompts | -0.0652 | [-0.0753, -0.0549] | <1e-4 | 545 / 1,037 | yes † |
 | dense:snowflake-arctic-embed-l-v2.0 | -0.1158 | [-0.1270, -0.1043] | <1e-4 | 510 / 1,344 | yes † |
 | dense:snowflake-arctic-embed-l-v2.0+prompts | -0.0542 | [-0.0649, -0.0434] | <1e-4 | 624 / 1,043 | yes † |
+| hybrid:rrf(bm25+roberta-amharic-text-embedding-base) | +0.0053 | [-0.0037, +0.0144] | 0.25 | 718 / 663 | no |
+| hybrid:weighted(bm25+roberta-amharic-text-embedding-base) | +0.0298 | [+0.0217, +0.0382] | <1e-4 | 678 / 587 | yes † |
+| hybrid:rrf(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0069 | [-0.0022, +0.0160] | 0.13 | 721 / 655 | no |
+| hybrid:weighted(bm25:no-fold+roberta-amharic-text-embedding-base) | +0.0316 | [+0.0234, +0.0400] | <1e-4 | 680 / 581 | yes † |
 
 ## What we learned (Step 3: all 15 rows)
 
