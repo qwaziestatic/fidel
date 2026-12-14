@@ -2,8 +2,11 @@
 PLAN.md
 PROGRESS.md
 
-# Data: downloads, indexes, embeddings, caches
-data/
+# Data: downloads, indexes, embeddings, caches. The evaluation set is the exception:
+# it is committed (data/evalset/README.md is its data card).
+data/*
+!data/evalset/
+data/evalset/*.tmp
 
 # Secrets
 .env

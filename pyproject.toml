@@ -9,6 +9,8 @@ requires-python = ">=3.11"
 dependencies = [
     "bm25s>=0.2",
     "datasets>=3.0",
+    "fastapi>=0.115",
+    "google-genai>=1.0",
     "mwparserfromhell>=0.6",
     "numpy>=1.26",
     "pgvector>=0.3",
@@ -19,6 +21,7 @@ dependencies = [
     "sentence-transformers>=3.4",
     "torch>=2.4",
     "tqdm>=4.66",
+    "uvicorn>=0.32",
 ]
 
 [dependency-groups]
@@ -84,6 +87,18 @@ cmd = "docker compose down"
 [tool.poe.tasks.migrate]
 help = "Apply the SQL migrations in migrations/ to the database (EMBED_DIM sets the vector size)"
 cmd = "python -m fidel.db.migrate"
+
+[tool.poe.tasks.draft-questions]
+help = "Sample 150 Wikipedia chunks and draft one Amharic question each with the LLM (cached)"
+cmd = "python scripts/draft_questions.py"
+
+[tool.poe.tasks.review]
+help = "Start the evaluation-set review tool on http://127.0.0.1:8765"
+cmd = "python -m fidel.evalset.review_app"
+
+[tool.poe.tasks.eval-wiki]
+help = "Score every search mode on the accepted test questions (results/wiki_eval.*)"
+cmd = "python scripts/eval_wiki.py"
 
 [tool.poe.tasks.bench-cpu]
 help = "Re-run every benchmark row (GPU-made embeddings must be in data/bench/emb/), then latency and RAM"

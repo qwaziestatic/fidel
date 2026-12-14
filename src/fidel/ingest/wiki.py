@@ -145,6 +145,21 @@ def is_disambiguation(wikitext: str) -> bool:
     return any(_name(t) in DISAMBIGUATION_TEMPLATES for t in code.filter_templates())
 
 
+_CATEGORY_LINK = re.compile(r"\[\[\s*(?:መደብ|[Cc]ategory)\s*:\s*([^\]|\n]+)")
+
+
+def categories(wikitext: str) -> list[str]:
+    """Category names linked in the page source ([[መደብ:...]] or [[Category:...]]), in order,
+    without duplicates. Categories added by templates are not visible here; names that are
+    unexpanded magic words such as {{PAGENAME}} are skipped."""
+    seen: dict[str, None] = {}
+    for raw in _CATEGORY_LINK.findall(wikitext):
+        name = _plain(raw).replace("_", " ")
+        if name and "{{" not in name:
+            seen.setdefault(name, None)
+    return list(seen)
+
+
 def _drop(code, node) -> None:
     with contextlib.suppress(ValueError):  # already gone with an enclosing node
         code.remove(node)

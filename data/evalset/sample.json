@@ -1,0 +1,782 @@
+{
+ "seed": 20261214,
+ "n": 150,
+ "min_words": 60,
+ "method": "One chunk per article; topics (fidel.evalset.topics, from article categories) take turns in a fixed order, each giving its next article from a seeded shuffle; the chunk is a seeded random choice among the article's eligible chunks.",
+ "dump": "amwiki-20261201-pages-articles.xml.bz2",
+ "chunks_sha256": "f2745dae237199d518216a3544f05c85f77441c89cd193aa3316ec6dc1fb964b",
+ "eligible_chunks": 10061,
+ "eligible_articles_by_topic": {
+  "culture": 485,
+  "geography": 368,
+  "history": 500,
+  "other": 1956,
+  "people": 369,
+  "religion": 251,
+  "science": 470,
+  "sport": 45
+ },
+ "sampled_by_topic": {
+  "culture": 19,
+  "geography": 19,
+  "history": 18,
+  "other": 18,
+  "people": 19,
+  "religion": 19,
+  "science": 19,
+  "sport": 19
+ },
+ "created": "2026-12-14T19:26:46+00:00",
+ "chunks": [
+  {
+   "chunk_id": "17472-1",
+   "page_id": 17472,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "9383-0",
+   "page_id": 9383,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "13476-6",
+   "page_id": 13476,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "12808-0",
+   "page_id": 12808,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "15333-17",
+   "page_id": 15333,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "50045-0",
+   "page_id": 50045,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "12949-0",
+   "page_id": 12949,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "3553-0",
+   "page_id": 3553,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "54206-0",
+   "page_id": 54206,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "43447-0",
+   "page_id": 43447,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "16642-0",
+   "page_id": 16642,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "53973-0",
+   "page_id": 53973,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "54483-0",
+   "page_id": 54483,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "2840-0",
+   "page_id": 2840,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "19315-3",
+   "page_id": 19315,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "40966-0",
+   "page_id": 40966,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "17751-0",
+   "page_id": 17751,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "9788-7",
+   "page_id": 9788,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "55112-0",
+   "page_id": 55112,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "47674-0",
+   "page_id": 47674,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "38677-0",
+   "page_id": 38677,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "11654-0",
+   "page_id": 11654,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "49838-0",
+   "page_id": 49838,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "50536-0",
+   "page_id": 50536,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "51293-0",
+   "page_id": 51293,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "10326-0",
+   "page_id": 10326,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "12149-0",
+   "page_id": 12149,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "12537-0",
+   "page_id": 12537,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "3813-0",
+   "page_id": 3813,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "54568-0",
+   "page_id": 54568,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "23189-0",
+   "page_id": 23189,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "3953-0",
+   "page_id": 3953,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "47508-2",
+   "page_id": 47508,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "49533-0",
+   "page_id": 49533,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "16649-0",
+   "page_id": 16649,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "18290-0",
+   "page_id": 18290,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "18653-0",
+   "page_id": 18653,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "14804-1",
+   "page_id": 14804,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "42428-0",
+   "page_id": 42428,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "52067-0",
+   "page_id": 52067,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "17692-0",
+   "page_id": 17692,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "11132-9",
+   "page_id": 11132,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "13869-4",
+   "page_id": 13869,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "48381-0",
+   "page_id": 48381,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "49786-0",
+   "page_id": 49786,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "1820-0",
+   "page_id": 1820,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "44294-0",
+   "page_id": 44294,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "46831-0",
+   "page_id": 46831,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "53356-141",
+   "page_id": 53356,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "40160-0",
+   "page_id": 40160,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "11053-4",
+   "page_id": 11053,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "32638-0",
+   "page_id": 32638,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "55727-2",
+   "page_id": 55727,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "22371-0",
+   "page_id": 22371,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "35018-0",
+   "page_id": 35018,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "50008-0",
+   "page_id": 50008,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "49168-6",
+   "page_id": 49168,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "4196-0",
+   "page_id": 4196,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "10066-0",
+   "page_id": 10066,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "14400-0",
+   "page_id": 14400,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "34714-0",
+   "page_id": 34714,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "52491-0",
+   "page_id": 52491,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "36881-0",
+   "page_id": 36881,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "41145-0",
+   "page_id": 41145,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "53188-0",
+   "page_id": 53188,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "5191-0",
+   "page_id": 5191,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "55976-5",
+   "page_id": 55976,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "22623-0",
+   "page_id": 22623,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "49732-0",
+   "page_id": 49732,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "45409-0",
+   "page_id": 45409,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "11069-0",
+   "page_id": 11069,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "53628-0",
+   "page_id": 53628,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "53185-0",
+   "page_id": 53185,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "15696-2",
+   "page_id": 15696,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "46318-0",
+   "page_id": 46318,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "11276-0",
+   "page_id": 11276,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "38596-1",
+   "page_id": 38596,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "41091-0",
+   "page_id": 41091,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "44238-0",
+   "page_id": 44238,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "34217-0",
+   "page_id": 34217,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "44227-1",
+   "page_id": 44227,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "11041-0",
+   "page_id": 11041,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "8384-3",
+   "page_id": 8384,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "13207-0",
+   "page_id": 13207,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "38645-0",
+   "page_id": 38645,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "2099-0",
+   "page_id": 2099,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "54050-0",
+   "page_id": 54050,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "47304-2",
+   "page_id": 47304,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "17995-0",
+   "page_id": 17995,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "10440-0",
+   "page_id": 10440,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "17289-0",
+   "page_id": 17289,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "22731-0",
+   "page_id": 22731,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "2771-0",
+   "page_id": 2771,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "36220-0",
+   "page_id": 36220,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "12268-0",
+   "page_id": 12268,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "17902-0",
+   "page_id": 17902,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "17563-0",
+   "page_id": 17563,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "44260-0",
+   "page_id": 44260,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "19908-0",
+   "page_id": 19908,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "1533-2",
+   "page_id": 1533,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "50556-0",
+   "page_id": 50556,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "13784-0",
+   "page_id": 13784,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "12372-0",
+   "page_id": 12372,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "41036-0",
+   "page_id": 41036,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "44662-0",
+   "page_id": 44662,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "2556-0",
+   "page_id": 2556,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "16449-0",
+   "page_id": 16449,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "4272-0",
+   "page_id": 4272,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "54500-0",
+   "page_id": 54500,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "46883-0",
+   "page_id": 46883,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "44490-0",
+   "page_id": 44490,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "40941-0",
+   "page_id": 40941,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "53233-0",
+   "page_id": 53233,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "35023-0",
+   "page_id": 35023,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "52655-0",
+   "page_id": 52655,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "44515-0",
+   "page_id": 44515,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "54787-0",
+   "page_id": 54787,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "14745-0",
+   "page_id": 14745,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "3265-0",
+   "page_id": 3265,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "40919-0",
+   "page_id": 40919,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "12866-1",
+   "page_id": 12866,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "2923-0",
+   "page_id": 2923,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "49963-0",
+   "page_id": 49963,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "3313-0",
+   "page_id": 3313,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "35660-0",
+   "page_id": 35660,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "15927-0",
+   "page_id": 15927,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "31401-0",
+   "page_id": 31401,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "54095-1",
+   "page_id": 54095,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "50023-0",
+   "page_id": 50023,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "35205-3",
+   "page_id": 35205,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "11578-0",
+   "page_id": 11578,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "12246-0",
+   "page_id": 12246,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "47941-0",
+   "page_id": 47941,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "36076-0",
+   "page_id": 36076,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "49548-1",
+   "page_id": 49548,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "2487-0",
+   "page_id": 2487,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "49389-0",
+   "page_id": 49389,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "49916-0",
+   "page_id": 49916,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "44393-0",
+   "page_id": 44393,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "13180-0",
+   "page_id": 13180,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "50080-0",
+   "page_id": 50080,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "13249-0",
+   "page_id": 13249,
+   "topic": "culture"
+  },
+  {
+   "chunk_id": "31236-0",
+   "page_id": 31236,
+   "topic": "history"
+  },
+  {
+   "chunk_id": "18134-38",
+   "page_id": 18134,
+   "topic": "other"
+  },
+  {
+   "chunk_id": "8819-0",
+   "page_id": 8819,
+   "topic": "sport"
+  },
+  {
+   "chunk_id": "35216-0",
+   "page_id": 35216,
+   "topic": "religion"
+  },
+  {
+   "chunk_id": "38471-1",
+   "page_id": 38471,
+   "topic": "people"
+  },
+  {
+   "chunk_id": "22796-0",
+   "page_id": 22796,
+   "topic": "science"
+  },
+  {
+   "chunk_id": "45438-0",
+   "page_id": 45438,
+   "topic": "geography"
+  },
+  {
+   "chunk_id": "47972-0",
+   "page_id": 47972,
+   "topic": "culture"
+  }
+ ]
+}

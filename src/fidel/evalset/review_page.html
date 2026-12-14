@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<title>Fidel review</title>
+<style>
+  :root { --fg:#1d1d1f; --muted:#6b6b70; --line:#d9d9de; --bg:#fafafa; --accent:#1f5fbf;
+          --ok:#1e7d3a; --bad:#b3261e; --warn:#8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 "Nyala","Abyssinica SIL","Noto Sans Ethiopic",system-ui,sans-serif;
+         color:var(--fg); background:var(--bg); }
+  header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line);
+           padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; z-index:2; }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  nav button { margin-right:6px; }
+  #counts { color:var(--muted); font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:20px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .meta { color:var(--muted); font-size:13px; margin-bottom:6px; }
+  .passage { white-space:pre-wrap; max-height:430px; overflow:auto; font-size:17px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  textarea, input[type=text] { width:100%; font:inherit; font-size:18px; padding:8px;
+           border:1px solid var(--line); border-radius:6px; }
+  textarea { min-height:70px; resize:vertical; }
+  button { font:inherit; font-size:14px; padding:6px 12px; border-radius:6px; cursor:pointer;
+           border:1px solid var(--line); background:#fff; }
+  button.primary { background:var(--ok); border-color:var(--ok); color:#fff; }
+  button.danger { background:#fff; border-color:var(--bad); color:var(--bad); }
+  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; align-items:center; }
+  .hint { color:var(--muted); font-size:13px; }
+  .result { border-top:1px solid var(--line); padding:8px 0; }
+  .result .snippet { white-space:pre-wrap; font-size:15px; max-height:7.5em; overflow:hidden; }
+  .result.open .snippet { max-height:none; }
+  .pill { display:inline-block; font-size:12px; padding:1px 7px; border-radius:10px;
+          border:1px solid var(--line); color:var(--muted); margin-right:4px; }
+  .pill.accepted { color:var(--ok); border-color:var(--ok); }
+  .pill.rejected { color:var(--bad); border-color:var(--bad); }
+  .pill.easy { color:var(--warn); border-color:var(--warn); }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.click:hover { background:#f0f4fb; cursor:pointer; }
+  .draft-was { color:var(--muted); font-size:14px; margin-top:4px; }
+  #msg { min-height:1.4em; font-size:14px; }
+  #msg.err { color:var(--bad); } #msg.ok { color:var(--ok); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fidel review</h1>
+  <nav>
+    <button id="nav-review">Review drafts</button>
+    <button id="nav-own">Write my own</button>
+    <button id="nav-list">All items</button>
+  </nav>
+  <span id="counts"></span>
+</header>
+<main>
+  <div id="msg"></div>
+  <section id="view"></section>
+</main>
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state = {};
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"},
+                                          body: JSON.stringify(body)};
+  const r = await fetch(path, opts);
+  if (!r.ok) { let d = await r.text(); try { d = JSON.parse(d).detail; } catch {}
+               throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return r.json();
+}
+function say(text, cls="ok") { const m = $("#msg"); m.textContent = text; m.className = cls; }
+
+async function refreshCounts() {
+  const s = await api("/api/summary");
+  $("#counts").textContent =
+    `drafts left ${s.drafts_left} of ${s.drafts} · accepted ${s.accepted} ` +
+    `(edited ${s.edited}, mine ${s.own}, too easy ${s.too_easy}) · rejected ${s.rejected} · ` +
+    `dev ${s.dev} / test ${s.test}`;
+}
+
+function resultHtml(r, opts) {
+  const marks = [];
+  if (opts.gold) marks.push(`<button data-act="gold" data-id="${esc(r.chunk_id)}"
+     class="${opts.goldId === r.chunk_id ? "on" : ""}">Gold</button>`);
+  if (opts.goldId === r.chunk_id && !opts.gold) marks.push(`<span class="pill">gold chunk</span>`);
+  else marks.push(`<button data-act="rel" data-id="${esc(r.chunk_id)}"
+     class="${opts.relevant.has(r.chunk_id) ? "on" : ""}">Also answers</button>`);
+  return `<div class="result" data-id="${esc(r.chunk_id)}">
+    <div class="meta"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
+      · ${esc(r.chunk_id)} ${r.score !== undefined ? "· score " + r.score : ""}</div>
+    <div class="snippet">${esc(r.text)}</div>
+    <div class="actions">${marks.join(" ")}
+      <button data-act="more">Show all / less</button></div></div>`;
+}
+
+function searchBlock(prefill) {
+  return `<label>Search the corpus</label>
+    <div style="display:flex; gap:8px"><input type="text" id="q" value="${esc(prefill)}">
+    <button id="go">Search</button></div>
+    <div class="hint">Hybrid search, top 10. Mark other chunks that also answer the question.</div>
+    <div id="results"></div>`;
+}
+
+async function runSearch(opts) {
+  const q = $("#q").value.trim(); if (!q) return;
+  $("#results").innerHTML = `<p class="hint">Searching… (the first search loads the model)</p>`;
+  try {
+    const res = await api("/api/search?q=" + encodeURIComponent(q));
+    state.lastResults = res;
+    renderResults(opts);
+  } catch (e) { $("#results").innerHTML = ""; say("Search failed: " + e.message, "err"); }
+}
+
+function renderResults(opts) {
+  const res = state.lastResults || [];
+  $("#results").innerHTML = res.length ? res.map(r => resultHtml(r, opts())).join("")
+                                       : `<p class="hint">No results.</p>`;
+}
+
+function wireResults(opts, onGold) {
+  $("#go").onclick = () => runSearch(opts);
+  $("#q").onkeydown = e => { if (e.key === "Enter") runSearch(opts); };
+  $("#results").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const box = b.closest(".result");
+    if (b.dataset.act === "more") { box.classList.toggle("open"); return; }
+    const id = b.dataset.id;
+    if (b.dataset.act === "rel") {
+      state.relevant.has(id) ? state.relevant.delete(id) : state.relevant.add(id);
+      const r = (state.lastResults || []).find(x => x.chunk_id === id);
+      if (r) state.relRows[id] = r;
+    }
+    if (b.dataset.act === "gold") onGold(id);
+    renderResults(opts); renderMarked();
+  };
+}
+
+function renderMarked() {
+  const el = $("#marked"); if (!el) return;
+  const ids = [...state.relevant].filter(id => id !== state.goldId);
+  el.innerHTML = ids.length ? ids.map(id => {
+      const r = state.relRows[id] || {title: "", chunk_id: id};
+      return `<div><span class="pill">${esc(id)}</span>${esc(r.title)}
+              <button data-drop="${esc(id)}">remove</button></div>`; }).join("")
+    : `<span class="hint">none</span>`;
+  el.onclick = e => { const id = e.target.dataset.drop; if (!id) return;
+    state.relevant.delete(id); renderMarked(); if (state.lastResults) renderResults(state.opts); };
+}
+
+// ------------------------------------------------------------------ review one item
+async function showItem(id) {
+  say("");
+  const it = await api("/api/item/" + encodeURIComponent(id));
+  if (it.origin === "user") return showOwn(it);
+  const rec = it.record;
+  const q = rec ? rec.question : it.draft.question;
+  const a = rec ? rec.answer : it.draft.answer;
+  state = { id, goldId: it.chunk.chunk_id, relevant: new Set(rec ? rec.relevant_chunk_ids : []),
+            relRows: Object.fromEntries(it.relevant.map(r => [r.chunk_id, r])), lastResults: null };
+  state.opts = () => ({ gold: false, goldId: state.goldId, relevant: state.relevant });
+  const status = rec ? `<span class="pill ${rec.status}">${rec.status}</span>` +
+      (rec.split ? `<span class="pill">${rec.split}</span>` : "") +
+      (rec.too_easy ? `<span class="pill easy">too easy</span>` : "") +
+      `<span class="pill">overlap ${rec.overlap}</span>` : `<span class="pill">new draft</span>`;
+  const was = it.draft && rec && rec.edited ?
+      `<div class="draft-was">Draft was: ${esc(it.draft.question)} — ${esc(it.draft.answer)}</div>` : "";
+  $("#view").innerHTML = `<div class="grid">
+    <div class="card">
+      <div class="meta">${esc(id)} · ${esc(it.origin)} · topic ${esc(it.topic)} · ${status}</div>
+      <div class="meta"><a href="${esc(it.chunk.url)}" target="_blank" rel="noopener">
+        ${esc(it.chunk.title)}</a> · gold chunk ${esc(it.chunk.chunk_id)} · ${it.chunk.n_words} words</div>
+      <div class="passage">${esc(it.chunk.text)}</div>
+    </div>
+    <div class="card">
+      <label for="question">Question</label>
+      <textarea id="question">${esc(q)}</textarea>
+      <label for="answer">Answer</label>
+      <input type="text" id="answer" value="${esc(a)}">
+      ${was}
+      <label><input type="checkbox" id="easy" ${rec && rec.too_easy ? "checked" : ""}>
+        Too easy (the question copies the passage's words)</label>
+      <label>Other chunks that also answer it</label><div id="marked"></div>
+      <div class="actions">
+        <button class="primary" id="accept">Accept (Ctrl+Enter)</button>
+        <button class="danger" id="reject">Reject</button>
+        <button id="skip">Skip</button>
+        <span class="hint">Accept saves your edits; "edited" is set when the text differs from the draft.</span>
+      </div>
+    </div></div>
+    <div class="card" style="margin-top:20px">${searchBlock(q)}</div>`;
+  renderMarked();
+  wireResults(state.opts, () => {});
+  $("#accept").onclick = () => submit("accepted");
+  $("#reject").onclick = () => submit("rejected");
+  $("#skip").onclick = () => nextDraft(id);
+  $("#question").focus();
+}
+
+async function submit(status) {
+  try {
+    const rec = await api("/api/review", { id: state.id, status,
+      question: $("#question").value, answer: $("#answer").value,
+      too_easy: $("#easy").checked, relevant_chunk_ids: [...state.relevant] });
+    say(`Saved ${rec.id}: ${rec.status}${rec.split ? " (" + rec.split + ")" : ""}` +
+        `${rec.edited ? ", edited" : ""}, overlap ${rec.overlap}`);
+    await refreshCounts();
+    if (state.id.startsWith("draft-")) await nextDraft(); else await showList();
+  } catch (e) { say("Not saved: " + e.message, "err"); }
+}
+
+async function nextDraft(skipId) {
+  if (skipId) {
+    const items = await api("/api/items");
+    const open = items.filter(i => i.status === "draft");
+    const at = open.findIndex(i => i.id === skipId);
+    const nxt = open[at + 1] || open[0];
+    if (nxt && nxt.id !== skipId) return showItem(nxt.id);
+  }
+  const n = await api("/api/next");
+  if (n.id) return showItem(n.id);
+  $("#view").innerHTML = `<div class="card">No drafts left to review. Write your own questions,
+    or open any item from "All items" to change it.</div>`;
+}
+
+// ------------------------------------------------------------------ your own question
+async function showOwn(it) {
+  say("");
+  const rec = it ? it.record : null;
+  state = { id: rec ? rec.id : null, goldId: rec ? rec.chunk_id : null,
+            relevant: new Set(rec ? rec.relevant_chunk_ids : []),
+            relRows: {}, lastResults: null, goldRow: it ? it.chunk : null };
+  if (it) for (const r of it.relevant) state.relRows[r.chunk_id] = r;
+  state.opts = () => ({ gold: true, goldId: state.goldId, relevant: state.relevant });
+  $("#view").innerHTML = `<div class="grid">
+    <div class="card">
+      <div class="meta">${rec ? esc(rec.id) + " · written by you" : "New question, written by you"}</div>
+      <label for="question">Question</label>
+      <textarea id="question">${esc(rec ? rec.question : "")}</textarea>
+      <label for="answer">Answer</label>
+      <input type="text" id="answer" value="${esc(rec ? rec.answer : "")}">
+      <label><input type="checkbox" id="easy" ${rec && rec.too_easy ? "checked" : ""}>
+        Too easy</label>
+      <label>Other chunks that also answer it</label><div id="marked"></div>
+      <div class="actions"><button class="primary" id="save">Save as accepted (Ctrl+Enter)</button>
+        ${rec ? `<button class="danger" id="reject">Reject</button>` : ""}</div>
+    </div>
+    <div class="card"><label>Gold chunk</label><div id="gold"></div></div></div>
+    <div class="card" style="margin-top:20px">${searchBlock(rec ? rec.question : "")}
+      <div class="hint">Press "Gold" on the chunk that answers your question.</div></div>`;
+  const renderGold = () => {
+    $("#gold").innerHTML = state.goldRow ? `<div class="meta"><a href="${esc(state.goldRow.url)}"
+      target="_blank" rel="noopener">${esc(state.goldRow.title)}</a> · ${esc(state.goldRow.chunk_id)}</div>
+      <div class="passage">${esc(state.goldRow.text)}</div>`
+      : `<span class="hint">Search below and press "Gold" on the chunk that answers the question.</span>`;
+  };
+  renderGold(); renderMarked();
+  wireResults(state.opts, id => {
+    state.goldId = id; state.relevant.delete(id);
+    state.goldRow = (state.lastResults || []).find(r => r.chunk_id === id);
+    renderGold();
+  });
+  $("#question").oninput = () => { if (!$("#q").dataset.touched) $("#q").value = $("#question").value; };
+  $("#q").addEventListener("input", () => $("#q").dataset.touched = "1");
+  $("#save").onclick = () => saveOwn("accepted");
+  if (rec) $("#reject").onclick = () => saveOwn("rejected");
+  $("#question").focus();
+}
+
+async function saveOwn(status) {
+  if (!state.goldId) return say("Pick the gold chunk first (search, then press Gold).", "err");
+  const body = { question: $("#question").value, answer: $("#answer").value,
+                 chunk_id: state.goldId, too_easy: $("#easy").checked,
+                 relevant_chunk_ids: [...state.relevant] };
+  try {
+    const rec = state.id ? await api("/api/review", { ...body, id: state.id, status })
+                         : await api("/api/own", body);
+    say(`Saved ${rec.id}: ${rec.status}${rec.split ? " (" + rec.split + ")" : ""}, overlap ${rec.overlap}`);
+    await refreshCounts();
+    showOwn();
+  } catch (e) { say("Not saved: " + e.message, "err"); }
+}
+
+// ------------------------------------------------------------------ list
+async function showList() {
+  say("");
+  const items = await api("/api/items");
+  $("#view").innerHTML = `<table><thead><tr><th>id</th><th>status</th><th>topic</th>
+    <th>question</th></tr></thead><tbody>${items.map(i => `<tr class="click" data-id="${esc(i.id)}">
+    <td>${esc(i.id)}</td><td><span class="pill ${i.status}">${i.status}</span>
+    ${i.split ? `<span class="pill">${i.split}</span>` : ""}${i.edited ? `<span class="pill">edited</span>` : ""}
+    ${i.too_easy ? `<span class="pill easy">too easy</span>` : ""}</td>
+    <td>${esc(i.topic)}</td><td>${esc(i.question)}</td></tr>`).join("")}</tbody></table>`;
+  $("#view tbody").onclick = e => { const tr = e.target.closest("tr"); if (tr) showItem(tr.dataset.id); };
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    if ($("#accept")) $("#accept").click(); else if ($("#save")) $("#save").click();
+  }
+});
+$("#nav-review").onclick = () => nextDraft();
+$("#nav-own").onclick = () => showOwn();
+$("#nav-list").onclick = () => showList();
+refreshCounts(); nextDraft();
+</script>
+</body>
+</html>

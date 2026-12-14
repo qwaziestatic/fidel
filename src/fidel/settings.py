@@ -33,3 +33,23 @@ def embed_model() -> str:
 
 def embed_dim() -> int:
     return int(os.environ.get("EMBED_DIM", DEFAULT_EMBED_DIM))
+
+
+def llm_provider() -> str:
+    return os.environ.get("LLM_PROVIDER", "gemini")
+
+
+def llm_model() -> str:
+    """LLM_MODEL from .env. There is no default: a model name is never guessed."""
+    model = os.environ.get("LLM_MODEL", "")
+    if not model or model == "your-model-name":
+        raise SystemExit("LLM_MODEL is not set in .env")
+    return model
+
+
+def llm_api_key() -> str:
+    """LLM_API_KEY from .env. Never print or log the returned value."""
+    key = os.environ.get("LLM_API_KEY", "")
+    if not key or key == "your-api-key":
+        raise SystemExit("LLM_API_KEY is not set in .env")
+    return key

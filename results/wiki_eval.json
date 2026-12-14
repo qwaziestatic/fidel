@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "split": "test",
+    "n_questions": 1,
+    "counts_by_split": {
+      "test": 1
+    },
+    "split_seed": 20261214,
+    "reviewed_sha256": "51bc9d71876f03164ab3cf5b50ad0b777c7087934ae2b5e194b04d6b8fee0dc6",
+    "dump": "amwiki-20261201-pages-articles.xml.bz2",
+    "n_chunks": 19906,
+    "dense_model": "rasyosef/roberta-amharic-text-embedding-base",
+    "dense_revision": "80a9e25ae00ddf7226e669569935e280f064fc17",
+    "candidates": 100,
+    "weights": [
+      0.5,
+      0.5
+    ],
+    "rrf_k": 60,
+    "k": 10,
+    "commit": "66f1088-dirty",
+    "date": "2026-12-14",
+    "seconds": 1.0
+  },
+  "summary": {
+    "bm25": {
+      "chunk_mrr@10": 0.0,
+      "chunk_hit@10": 0.0,
+      "article_mrr@10": 0.125,
+      "article_hit@10": 1.0
+    },
+    "bm25:no-fold": {
+      "chunk_mrr@10": 0.0,
+      "chunk_hit@10": 0.0,
+      "article_mrr@10": 0.125,
+      "article_hit@10": 1.0
+    },
+    "dense": {
+      "chunk_mrr@10": 0.16666666666666666,
+      "chunk_hit@10": 1.0,
+      "article_mrr@10": 0.2,
+      "article_hit@10": 1.0
+    },
+    "hybrid:weighted": {
+      "chunk_mrr@10": 0.1111111111111111,
+      "chunk_hit@10": 1.0,
+      "article_mrr@10": 0.25,
+      "article_hit@10": 1.0
+    },
+    "hybrid:rrf": {
+      "chunk_mrr@10": 0.125,
+      "chunk_hit@10": 1.0,
+      "article_mrr@10": 0.25,
+      "article_hit@10": 1.0
+    }
+  },
+  "comparisons": {
+    "bm25": {
+      "chunk_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "chunk_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      }
+    },
+    "bm25:no-fold": {
+      "chunk_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "chunk_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      }
+    },
+    "dense": {
+      "chunk_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "chunk_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      }
+    },
+    "hybrid:rrf": {
+      "chunk_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "chunk_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_mrr@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      },
+      "article_hit@10": {
+        "verdict": "too few questions to compare (need at least 2)"
+      }
+    }
+  },
+  "breakdowns": {
+    "origin": [
+      {
+        "group": "step 4 check",
+        "n": 1,
+        "too_easy": 0,
+        "bm25": 0.0,
+        "bm25:no-fold": 0.0,
+        "dense": 0.16666666666666666,
+        "hybrid:weighted": 0.1111111111111111,
+        "hybrid:rrf": 0.125
+      }
+    ],
+    "topic": [
+      {
+        "group": "other",
+        "n": 1,
+        "too_easy": 0,
+        "bm25": 0.0,
+        "bm25:no-fold": 0.0,
+        "dense": 0.16666666666666666,
+        "hybrid:weighted": 0.1111111111111111,
+        "hybrid:rrf": 0.125
+      }
+    ],
+    "overlap": [
+      {
+        "group": "0.75-1.00",
+        "n": 1,
+        "too_easy": 0,
+        "bm25": 0.0,
+        "bm25:no-fold": 0.0,
+        "dense": 0.16666666666666666,
+        "hybrid:weighted": 0.1111111111111111,
+        "hybrid:rrf": 0.125
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "step4-1",
+      "group": "step 4 check",
+      "topic": "other",
+      "overlap": 1.0,
+      "too_easy": false,
+      "bm25": {
+        "chunk_mrr@10": 0.0,
+        "chunk_hit@10": 0.0,
+        "article_mrr@10": 0.125,
+        "article_hit@10": 1.0
+      },
+      "bm25:no-fold": {
+        "chunk_mrr@10": 0.0,
+        "chunk_hit@10": 0.0,
+        "article_mrr@10": 0.125,
+        "article_hit@10": 1.0
+      },
+      "dense": {
+        "chunk_mrr@10": 0.16666666666666666,
+        "chunk_hit@10": 1.0,
+        "article_mrr@10": 0.2,
+        "article_hit@10": 1.0
+      },
+      "hybrid:weighted": {
+        "chunk_mrr@10": 0.1111111111111111,
+        "chunk_hit@10": 1.0,
+        "article_mrr@10": 0.25,
+        "article_hit@10": 1.0
+      },
+      "hybrid:rrf": {
+        "chunk_mrr@10": 0.125,
+        "chunk_hit@10": 1.0,
+        "article_mrr@10": 0.25,
+        "article_hit@10": 1.0
+      }
+    }
+  ]
+}

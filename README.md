@@ -38,6 +38,17 @@ Copy `.env.example` to `.env` and fill in your own values before running anythin
 the database or an API key. The database listens on `localhost:5433` by default (set
 `POSTGRES_PORT` to change it), so it doesn't clash with a locally installed Postgres.
 
+## Evaluation set (Amharic Wikipedia questions)
+
+```sh
+uv run poe draft-questions   # sample 150 chunks, draft one question each with the LLM (cached)
+uv run poe review            # review tool on http://127.0.0.1:8765
+uv run poe eval-wiki         # score all search modes on the test split -> results/wiki_eval.md
+```
+
+Drafting needs `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env`. The set lives in
+`data/evalset/` and is committed; its data card is `data/evalset/README.md`.
+
 ## License
 
 Code: Apache 2.0 (see [LICENSE](LICENSE)).
