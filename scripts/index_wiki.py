@@ -213,6 +213,7 @@ def main() -> None:
         chunks_to_embed,
         counts,
         delete_stale,
+        merge_model_settings,
         model_id,
         upsert_chunks,
         upsert_documents,
@@ -252,6 +253,10 @@ def main() -> None:
             max_seq_length = model.max_seq_length
             source = {"source": "local", "device": args.device}
         mid = model_id(conn, args.model, revision, args.dim, max_seq_length, NORMALIZATION, source)
+        if args.import_embeddings:
+            # The row may come from an earlier run (e.g. a --limit run on CPU): record the import.
+            settings_now = merge_model_settings(conn, mid, source)
+            print(f"embedding_models row {mid}: settings {settings_now}")
         conn.commit()
         todo = chunks_to_embed(conn, [c.chunk_id for c in chunks], mid)
         print(

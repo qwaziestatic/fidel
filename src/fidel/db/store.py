@@ -87,7 +87,8 @@ def model_id(
     normalization: str,
     settings: dict | None = None,
 ) -> int:
-    """The embedding_models row for these settings, created if missing."""
+    """The embedding_models row for these settings, created if missing. ``settings`` is only
+    stored when the row is created; use :func:`merge_model_settings` to update it."""
     row = conn.execute(
         """
         INSERT INTO embedding_models (model, revision, dim, max_seq_length, normalization, settings)
@@ -99,6 +100,29 @@ def model_id(
         (model, revision, dim, max_seq_length, normalization, json.dumps(settings or {})),
     ).fetchone()
     return int(row[0])
+
+
+IMPORT_PROVENANCE = ("source", "device", "chunks_sha256")
+
+
+def merge_settings(old: dict, new: dict, keys: Sequence[str] = IMPORT_PROVENANCE) -> dict:
+    """old with the given keys taken from new (where new has them). Other keys are kept, so a
+    row's settings say where its embeddings came from last, without losing anything else."""
+    return {**old, **{k: new[k] for k in keys if k in new}}
+
+
+def merge_model_settings(conn: psycopg.Connection, embedding_model_id: int, new: dict) -> dict:
+    """Merge provenance keys from new into an embedding_models row's settings; return them."""
+    (old,) = conn.execute(
+        "SELECT settings FROM embedding_models WHERE id = %s", (embedding_model_id,)
+    ).fetchone()
+    merged = merge_settings(old or {}, new)
+    if merged != old:
+        conn.execute(
+            "UPDATE embedding_models SET settings = %s WHERE id = %s",
+            (json.dumps(merged), embedding_model_id),
+        )
+    return merged
 
 
 def chunks_to_embed(

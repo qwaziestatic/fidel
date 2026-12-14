@@ -44,5 +44,22 @@
     "chunks_over_510_tokens": 0,
     "chunks_jsonl_sha256": "f2745dae237199d518216a3544f05c85f77441c89cd193aa3316ec6dc1fb964b",
     "updated": "2026-12-14"
+  },
+  "index": {
+    "model": "rasyosef/roberta-amharic-text-embedding-base",
+    "model_revision": "80a9e25ae00ddf7226e669569935e280f064fc17",
+    "dim": 768,
+    "max_seq_length": 510,
+    "embeddings": "imported",
+    "chunks_embedded_this_run": 19140,
+    "embed_or_import_seconds": 48.9,
+    "bm25_chunks": 19906,
+    "bm25_seconds": 13.6,
+    "store_seconds": 6.7,
+    "indexing_seconds_total": 245.6,
+    "db_documents": 14064,
+    "db_chunks": 19906,
+    "db_chunks_embedded": 19906,
+    "updated": "2026-12-14"
   }
 }
