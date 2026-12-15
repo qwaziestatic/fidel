@@ -1,0 +1,47 @@
+{
+ "built": "2026-12-16",
+ "seed": 20261215,
+ "model": "rasyosef/roberta-amharic-text-embedding-base",
+ "model_revision": "80a9e25ae00ddf7226e669569935e280f064fc17",
+ "max_seq_length": 510,
+ "dim": 768,
+ "embedding_dtype": "float16",
+ "sets": [
+  {
+   "name": "bench",
+   "second_metric": "recall@10",
+   "queries": "bench_queries.jsonl",
+   "passages": "bench_passages.jsonl.gz",
+   "embeddings": "bench_passages.f16.npy",
+   "n_queries": 300,
+   "n_passages": 1300,
+   "source": "rasyosef/amharic-passage-retrieval-dataset @ 3ef7092c24f5494b79b09e0264b73528044c1c03 (CC BY 4.0)",
+   "query_pick": "random.Random(seed).sample(benchmark test query ids, n)",
+   "distractor_pick": "then random.Random(same rng).sample(other test passages, n)",
+   "embedding_source": "data/bench/emb/rasyosef__roberta-amharic-text-embedding-base (Tesla T4)"
+  },
+  {
+   "name": "wiki",
+   "second_metric": "hit@10",
+   "queries": "wiki_queries.jsonl",
+   "passages": "wiki_passages.jsonl.gz",
+   "embeddings": "wiki_passages.f16.npy",
+   "n_queries": 30,
+   "n_passages": 1030,
+   "source": "Amharic Wikipedia, dump amwiki-20261201 (CC BY-SA 4.0); questions from data/evalset/reviewed.jsonl (accepted, test split)",
+   "query_pick": "random.Random(seed).sample(accepted test questions sorted by id, n)",
+   "distractor_pick": "then random.Random(same rng).sample(other chunks, n)",
+   "embedding_source": "Postgres chunks.embedding (imported Colab T4 encodings)"
+  }
+ ],
+ "files": {
+  "bench_queries.jsonl": "09a0263d7149135ebdf9ce29ce08682e8d050404c5e0c03a8bf92e9ec2f95a19",
+  "bench_passages.jsonl.gz": "519305407c7afafe99925acc1f8f12fd4e3426c2812f7d6da68a1fa4282d9786",
+  "bench_passages.f16.npy": "594d6ca7697659310b9b2b099f32bb14b555b9dcb17c25b02506a4df1386f421",
+  "wiki_queries.jsonl": "2bd762a0650708125b22d1d8bcf507806a3454896bb6d121f9b58e997340077b",
+  "wiki_passages.jsonl.gz": "abb82a8ca7b21b0991bb58c728b4772d459fe69c5b8d56f0442c37061db94ca8",
+  "wiki_passages.f16.npy": "5923b9c42e0fda568ffe5b0a6d4911a391560d60c7bc99d6b0fc8400932573d7",
+  "tokens.json": "bcd4c1c72897672b22e89a1fd7de1ce93e6de1dfde8cb5f4907854c536be22aa"
+ },
+ "tokens": "tokens.json"
+}

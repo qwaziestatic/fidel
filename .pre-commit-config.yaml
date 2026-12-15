@@ -11,6 +11,9 @@ repos:
       - id: check-toml
       - id: check-added-large-files
         args: ["--maxkb=1024"]
+        # The evaluation fixture (Step 6) is the one deliberate exception: precomputed passage
+        # embeddings and gzipped passages, up to about 2 MB a file (5 MB in all).
+        exclude: ^tests/fixtures/eval/.*\.(npy|jsonl\.gz)$
       - id: detect-private-key
 
   - repo: local

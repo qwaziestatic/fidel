@@ -49,6 +49,26 @@ uv run poe eval-wiki         # score all search modes on the test split -> resul
 Drafting needs `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env`. The set lives in
 `data/evalset/` and is committed; its data card is `data/evalset/README.md`.
 
+## Evaluation gate (CI)
+
+Every pull request runs `uv run poe eval-gate`, which:
+
+- scores BM25, dense and hybrid search on a small fixed fixture in `tests/fixtures/eval/`;
+- fails if a metric drops below `results/baseline.json` by more than max(0.02, 2/n);
+- fails if passages are no longer embedded or tokenized the way the fixture was made.
+
+The gate uses the default base model, not the medium one. Passage embeddings are precomputed,
+so a run stays well under the 10-minute budget on a CPU runner; the time is printed in the
+job summary.
+
+Rebuild the baseline only on purpose:
+
+```sh
+uv run python scripts/eval_gate.py --update-baseline
+```
+
+The fixture's README explains when the fixture itself needs rebuilding.
+
 ## License
 
 Code: Apache 2.0 (see [LICENSE](LICENSE)).
@@ -60,3 +80,6 @@ CC BY-SA 4.0.
 
 Benchmark data: [rasyosef/amharic-passage-retrieval-dataset](https://huggingface.co/datasets/rasyosef/amharic-passage-retrieval-dataset)
 (CC BY 4.0).
+
+The evaluation-gate fixture redistributes a small part of both; credits and licenses are in
+[tests/fixtures/eval/ATTRIBUTION.md](tests/fixtures/eval/ATTRIBUTION.md).

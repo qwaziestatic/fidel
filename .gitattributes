@@ -12,3 +12,6 @@ uv.lock text eol=lf
 *.toml text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+# Evaluation fixture: precomputed embeddings and gzipped passages are binary.
+*.npy binary
+*.gz binary

@@ -153,10 +153,9 @@ class DenseBackend:
         self.model = load_model(model, revision, max_seq_length, device)
 
     def __call__(self, query: str, n: int) -> Ranked:
-        from fidel.ingest.chunk import clean
-        from fidel.retrieval.dense import encode, truncate
+        from fidel.retrieval.dense import encode_texts
 
-        vector = truncate(encode(self.model, [clean(query)]), self.dim)[0]
+        vector = encode_texts(self.model, [query], self.dim)[0]
         with self.conn.transaction():
             self.conn.execute(f"SET LOCAL hnsw.ef_search = {max(40, int(n))}")
             rows = self.conn.execute(

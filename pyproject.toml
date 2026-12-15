@@ -96,6 +96,10 @@ cmd = "python scripts/draft_questions.py"
 help = "Start the evaluation-set review tool on http://127.0.0.1:8765"
 cmd = "python -m fidel.evalset.review_app"
 
+[tool.poe.tasks.eval-gate]
+help = "Evaluation gate: score the fixed fixture and fail if quality dropped vs results/baseline.json"
+cmd = "python scripts/eval_gate.py"
+
 [tool.poe.tasks.eval-wiki]
 help = "Score every search mode on the accepted test questions (results/wiki_eval.*)"
 cmd = "python scripts/eval_wiki.py"

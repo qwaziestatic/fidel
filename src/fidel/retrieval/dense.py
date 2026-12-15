@@ -38,6 +38,15 @@ def encode(model, texts: list[str], batch_size: int = 32, prefix: str = "") -> n
     )
 
 
+def encode_texts(model, texts: list[str], dim: int | None = None, batch_size: int = 32):
+    """Embeddings the way the Wikipedia search makes them: NFC + whitespace cleanup only
+    (fidel.ingest.chunk.clean), no prefix, cut to ``dim``. Used for queries at search time
+    and by the evaluation gate, so both go through the same code."""
+    from fidel.ingest.chunk import clean
+
+    return truncate(encode(model, [clean(t) for t in texts], batch_size), dim)
+
+
 def search(
     queries: np.ndarray, passages: np.ndarray, k: int, chunk: int = 256
 ) -> tuple[np.ndarray, np.ndarray]:

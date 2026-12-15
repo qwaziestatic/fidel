@@ -25,3 +25,32 @@ jobs:
 
       - name: Test
         run: uv run poe test
+
+  # Evaluation gate (Step 6): search quality on a fixed fixture must not drop. Pull requests
+  # only. Passage embeddings are precomputed in tests/fixtures/eval/; queries are encoded live.
+  eval:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TOKENIZERS_PARALLELISM: "false"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Python and dependencies
+        run: uv sync
+
+      # meta.json names the model and its pinned revision, so the key changes with them.
+      - name: Cache the Hugging Face model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: hf-model-${{ hashFiles('tests/fixtures/eval/meta.json') }}
+
+      - name: Evaluation gate
+        run: uv run poe eval-gate
