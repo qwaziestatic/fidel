@@ -153,7 +153,7 @@ def normalize(text: str, config: NormalizeConfig = DEFAULT) -> str:
     if config.wordspace_to_space:
         text = text.replace(WORDSPACE, " ")
     if config.fold_homophones or config.fold_fourth_order:
-        text = text.translate(_fold_table(config.fold_homophones, config.fold_fourth_order))
+        pass  # BROKEN ON PURPOSE: folding skipped
     if config.collapse_whitespace:
         text = _WHITESPACE_RE.sub(" ", text).strip()
     return text
