@@ -3,6 +3,12 @@
 Amharic questions with the Amharic Wikipedia chunk that answers each one. It measures Fidel's
 search over its own corpus. The benchmark dataset measures search over a different collection.
 
+All 151 questions (150 LLM drafts and `step4-1`, kept from the Step 4 search check) were
+accepted by Dagim Tsegaye Israel (project maintainer, native Amharic speaker) using the review
+tool. The set has not been independently audited, so some wrong answers, questions close to
+the passage's wording, or unmarked relevant chunks may remain. No questions were written from
+scratch.
+
 ## Files
 
 | file | what |
@@ -28,18 +34,19 @@ Field meanings are in the docstring of `src/fidel/evalset/store.py`.
    asks for the kind of question a person would type, not a headline. Every draft records its
    `model`, `prompt_version` and `drafted_at`. Every reply is cached, so a re-run gives the same
    drafts without calling the API.
-4. **Review.** Every question is checked by Dagim Tsegaye Israel (project maintainer, native
-   Amharic speaker) with the review tool (`uv run poe review`). For each draft the reviewer
-   can:
-   - accept it as it is, edit it, or reject it;
+4. **Review.** All 151 questions were accepted by Dagim Tsegaye Israel using the review tool
+   (`uv run poe review`). The set has not been independently audited, so some wrong
+   answers, questions close to the passage's wording, or unmarked relevant chunks may
+   remain. The tool lets the reviewer:
+   - accept a draft as it is, edit it, or reject it;
    - flag it as "too easy";
    - mark other chunks that also answer it.
 
-   The reviewer also writes their own questions and picks the gold chunk by searching.
-   These are marked `origin: user`, with ids `own-1`, `own-2` and so on, and have no
-   `draft_question` or `model`. Reports list them as "written by reviewer". Accepted LLM
-   drafts are `origin: llm_draft`, with `edited` telling apart the ones the reviewer changed.
-   Word-for-word copies of the passage are rejected.
+   Accepted drafts are `origin: llm_draft`, and `edited` marks the ones the reviewer changed.
+   The tool can also save questions written from scratch, which would be marked
+   `origin: user` with ids `own-1`, `own-2` and so on. None were written for this set. The
+   tool also has an audit mode (`uv run poe review --audit N`), which re-checks a random
+   sample of accepted drafts.
 5. **Other sources.** `step4-1` ("የኢትዮጵያ ዋና ከተማ", gold chunk 1547-0, Addis Ababa) comes
    from the Step 4 search check (`scripts/check_wiki_search.py`). It was not drafted by the LLM
    or written by the reviewer: its `origin` is `step4_check`.
@@ -68,8 +75,14 @@ that appear in its gold chunk. Results are reported by overlap band next to the 
 
 ## Known limits
 
+- The set has not been independently audited. Some wrong answers, questions close to the
+  passage's wording, or unmarked relevant chunks may remain.
 - Drafts start from one sampled chunk. Questions therefore lean towards facts stated in a
-  single passage. The reviewer's own questions are there to offset this.
+  single passage.
+- Drafts are written from the passage, so the questions mostly use the article's own
+  spelling. The bm25 against bm25:no-fold result (homophone folding on and off) therefore says
+  little about real user queries, which spell the same word in different ways. Folding stays
+  on, its current setting.
 - Topics come from a keyword match on category names, which is coarse. Many articles have
   no category that matches and fall under "other".
 - Relevance labels are only as complete as the reviewer's searching. A chunk that answers a

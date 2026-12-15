@@ -3,6 +3,10 @@
 Start it with `uv run poe review`, then open http://127.0.0.1:8765. It needs the database
 (`uv run poe db-up`); the search box loads the BM25 index and the dense model on first use.
 
+`uv run poe review --audit 30` re-checks 30 accepted LLM drafts picked at random with a fixed
+seed (fidel.evalset.store.audit_sample): the same controls, one draft at a time, and each save
+marks the record "audited" with its outcome. Records outside the audit are not touched.
+
 For each LLM draft: read the passage, then accept it as it is, edit and accept, or reject it;
 flag "too easy"; search for other chunks that also answer the question and mark them. You can
 also write your own question and pick its gold chunk by searching. Every save rewrites
@@ -20,7 +24,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from fidel.evalset.store import EvalStore, build_record, ensure_step4_items
+from fidel.evalset.store import (
+    AUDIT_SEED,
+    EvalStore,
+    audit_fields,
+    audit_sample,
+    build_record,
+    ensure_step4_items,
+)
 
 Rows = Callable[[Sequence[str]], dict[str, dict]]  # chunk_ids -> {id: {title, url, text, ...}}
 Search = Callable[[str, int], list[dict]]  # (query, k) -> [{chunk_id, title, url, text, score}]
@@ -44,9 +55,27 @@ class Own(BaseModel):
     relevant_chunk_ids: list[str] = []
 
 
-def create_app(store: EvalStore, rows: Rows, search: Search) -> FastAPI:
+def create_app(
+    store: EvalStore,
+    rows: Rows,
+    search: Search,
+    audit_ids: Sequence[str] | None = None,
+    audit_seed: int = AUDIT_SEED,
+) -> FastAPI:
+    """With ``audit_ids`` the tool runs in audit mode: the queue is those records instead of
+    the unreviewed drafts, and saving one of them adds the audit fields."""
     app = FastAPI(title="Fidel review", docs_url=None, redoc_url=None)
     lock = threading.Lock()  # one save at a time: each save rewrites reviewed.jsonl
+    audit = list(audit_ids) if audit_ids else []
+    audit_set = set(audit)
+
+    def queue() -> tuple[list[str], set[str]]:
+        """(ids in queue order, ids already done)."""
+        reviewed = store.reviewed_by_id()
+        if audit:
+            return audit, {i for i in audit if reviewed.get(i, {}).get("audited")}
+        order = [d["id"] for d in store.drafts()]
+        return order, {i for i in order if i in reviewed}
 
     def chunk(chunk_id: str) -> dict:
         row = rows([chunk_id]).get(chunk_id)
@@ -82,6 +111,10 @@ def create_app(store: EvalStore, rows: Rows, search: Search) -> FastAPI:
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
+        if previous is not None and item_id in audit_set:
+            record |= audit_fields(previous, record, audit_seed)
+        elif previous is not None and previous.get("audited"):  # edited outside the audit
+            record |= {"audited": True, "audit": previous["audit"]}
         return store.save(record)
 
     @app.get("/", response_class=HTMLResponse)
@@ -90,12 +123,21 @@ def create_app(store: EvalStore, rows: Rows, search: Search) -> FastAPI:
 
     @app.get("/api/summary")
     def summary() -> dict:
-        return store.summary()
+        out = store.summary()
+        if audit:
+            out["audit"] = {"n": len(audit), "done": len(queue()[1]), "seed": audit_seed}
+        return out
 
     @app.get("/api/next")
-    def next_item() -> dict:
-        draft = store.next_draft()
-        return {"id": draft["id"] if draft else None}
+    def next_item(after: str | None = None) -> dict:
+        """The next item still to do (unreviewed draft, or unaudited record in audit mode),
+        starting after ``after`` when given (Skip), wrapping round to the start."""
+        order, done = queue()
+        start = order.index(after) + 1 if after in order else 0
+        for item_id in order[start:] + order[:start]:
+            if item_id not in done and item_id != after:
+                return {"id": item_id}
+        return {"id": None}
 
     @app.get("/api/items")
     def items() -> list[dict]:
@@ -120,6 +162,7 @@ def create_app(store: EvalStore, rows: Rows, search: Search) -> FastAPI:
         found = rows(relevant)
         return {
             "id": item_id,
+            "audit": item_id in audit_set,
             "origin": record["origin"] if record else "llm_draft",
             "draft": {"question": draft["question"], "answer": draft["answer"]} if draft else None,
             "record": record,
@@ -177,7 +220,7 @@ def _listing(item_id: str, origin: str, source: dict, record: dict | None) -> di
 # --------------------------------------------------------------------------- real wiring
 
 
-def default_app() -> FastAPI:
+def default_app(audit: int | None = None, audit_seed: int = AUDIT_SEED) -> FastAPI:
     from fidel.db import connect
     from fidel.evalset.sample import ChunkLookup
     from fidel.evalset.topics import topic_map
@@ -186,6 +229,7 @@ def default_app() -> FastAPI:
     lookup = ChunkLookup(conn, topic_map())
     store = EvalStore()
     ensure_step4_items(store, lookup.text, lookup.info)
+    audit_ids = audit_sample(store, audit, audit_seed) if audit else None
     search_lock = threading.Lock()
 
     def warm_up() -> None:  # load the BM25 index and the model before the first search
@@ -214,7 +258,7 @@ def default_app() -> FastAPI:
             for r in results
         ]
 
-    return create_app(store, lookup.rows, search)
+    return create_app(store, lookup.rows, search, audit_ids, audit_seed)
 
 
 def main() -> None:
@@ -223,9 +267,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Fidel evaluation-set review tool")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--audit", type=int, metavar="N", help="re-check N accepted drafts picked at random"
+    )
+    parser.add_argument("--audit-seed", type=int, default=AUDIT_SEED)
     args = parser.parse_args()
-    print(f"Review tool: http://{args.host}:{args.port}  (Ctrl+C to stop)")
-    uvicorn.run(default_app(), host=args.host, port=args.port, log_level="warning")
+    app = default_app(args.audit, args.audit_seed)
+    mode = f"audit of {args.audit} drafts (seed {args.audit_seed})" if args.audit else "review"
+    print(f"Review tool, {mode}: http://{args.host}:{args.port}  (Ctrl+C to stop)")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
 
 
 # --------------------------------------------------------------------------- the page

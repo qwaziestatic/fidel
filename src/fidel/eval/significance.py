@@ -63,3 +63,20 @@ def paired_comparison(
         "n_bootstrap": n_bootstrap,
         "seed": seed,
     }
+
+
+def wilson_interval(successes: int, n: int, z: float = 1.959964) -> tuple[float, float] | None:
+    """95% Wilson score interval for a proportion successes / n (None when n is 0).
+
+    Unlike the plain p ± 1.96·se interval it stays inside [0, 1] and is not of zero width
+    when the count is 0 or n, which matters for small samples such as a 30-question audit.
+    """
+    if n <= 0:
+        return None
+    if not 0 <= successes <= n:
+        raise ValueError("successes must be between 0 and n")
+    p = successes / n
+    denominator = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denominator
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / denominator
+    return max(0.0, centre - half), min(1.0, centre + half)

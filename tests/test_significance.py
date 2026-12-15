@@ -49,3 +49,17 @@ def test_bootstrap_is_reproducible_with_a_seed():
 def test_rejects_mismatched_lengths():
     with pytest.raises(ValueError):
         paired_comparison([0.1, 0.2], [0.1])
+
+
+def test_wilson_interval():
+    from fidel.eval.significance import wilson_interval
+
+    low, high = wilson_interval(0, 30)
+    assert low == 0.0 and 0.11 < high < 0.12  # never zero width, even at 0 of 30
+    low, high = wilson_interval(30, 30)
+    assert 0.88 < low < 0.89 and high == 1.0
+    low, high = wilson_interval(15, 30)
+    assert abs((low + high) / 2 - 0.5) < 1e-9 and 0.33 < low < 0.34
+    assert wilson_interval(0, 0) is None
+    with pytest.raises(ValueError):
+        wilson_interval(31, 30)

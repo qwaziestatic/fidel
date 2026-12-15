@@ -4,6 +4,7 @@ Files in data/evalset/ (committed, unlike the rest of data/):
 
 - sample.json: the sampled chunks, with the seed and parameters that picked them.
 - drafts.jsonl: one LLM draft per sampled chunk (status "draft").
+- audit.json: the accepted drafts picked for the audit, with the seed that picked them.
 - reviewed.jsonl: every reviewed question, one JSON object per line, rewritten in full on
   each save. Fields:
 
@@ -19,6 +20,7 @@ Files in data/evalset/ (committed, unlike the rest of data/):
   overlap             share of the question's distinct words found in the gold chunk
   split, split_seed   dev | test, set when accepted (see split_for)
   model               LLM that wrote the draft (drafts only)
+  audited, audit      set on the drafts re-checked in the audit (see audit_fields)
   reviewed_at         UTC timestamp of the last save
 """
 
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,12 +40,16 @@ EVALSET_DIR = settings.ROOT / "data" / "evalset"
 SAMPLE = "sample.json"
 DRAFTS = "drafts.jsonl"
 REVIEWED = "reviewed.jsonl"
+AUDIT = "audit.json"
 
 ORIGINS = ("llm_draft", "user", "step4_check")
 STATUSES = ("accepted", "rejected")
 SPLIT_SEED = 20261214
 DEV_SHARE = 0.3
 OVERLAP_BANDS = ((0.0, 0.25), (0.25, 0.5), (0.5, 0.75), (0.75, 1.0))
+AUDIT_SEED = 20261215
+AUDIT_OUTCOMES = ("kept", "edited", "rejected")
+AUDIT_SNAPSHOT = ("status", "question", "answer", "too_easy", "relevant_chunk_ids")
 
 # Items added by the project itself, not drafted by the LLM or written by the reviewer.
 STEP4_ITEMS = (
@@ -278,3 +285,102 @@ def ensure_step4_items(store: EvalStore, chunk_text, chunk_info) -> list[str]:
         )
         added.append(item["id"])
     return added
+
+
+# --------------------------------------------------------------------------- audit
+
+
+def audit_sample(store: EvalStore, n: int, seed: int = AUDIT_SEED) -> list[str]:
+    """The ids of n accepted LLM drafts to re-check, picked at random with a fixed seed.
+
+    The first call samples from all accepted drafts (sorted by id) and saves the pick to
+    audit.json; later calls return the saved pick, so the same drafts come up again even
+    after some of them have been rejected or edited.
+    """
+    path = store.directory / AUDIT
+    if path.exists():
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if (saved["n"], saved["seed"]) != (n, seed):
+            raise ValueError(
+                f"audit.json holds an audit of {saved['n']} with seed {saved['seed']}, "
+                f"not {n} with seed {seed}"
+            )
+        return saved["ids"]
+    pool = sorted(
+        r["id"]
+        for r in store.reviewed()
+        if r["origin"] == "llm_draft" and r["status"] == "accepted"
+    )
+    if len(pool) < n:
+        raise ValueError(f"only {len(pool)} accepted drafts, cannot audit {n}")
+    ids = random.Random(seed).sample(pool, n)
+    record = {
+        "n": n,
+        "seed": seed,
+        "method": "random.Random(seed).sample(accepted LLM drafts sorted by id, n)",
+        "pool_size": len(pool),
+        "created": now(),
+        "ids": ids,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
+    )
+    return ids
+
+
+def audit_fields(previous: dict, record: dict, seed: int = AUDIT_SEED) -> dict:
+    """ "audited": true plus the audit outcome, comparing ``record`` with the state before the
+    first audit save (kept in audit.before, so re-opening an audited item keeps it).
+
+    outcome: rejected (status rejected), edited (question or answer changed) or kept (text
+    unchanged). too_easy and extra_chunks (relevant chunks added) are recorded beside it.
+    """
+    before = (previous.get("audit") or {}).get("before") or {
+        k: previous.get(k) for k in AUDIT_SNAPSHOT
+    }
+    if record["status"] == "rejected":
+        outcome = "rejected"
+    elif (record["question"], record["answer"]) != (before["question"], before["answer"]):
+        outcome = "edited"
+    else:
+        outcome = "kept"
+    added = set(record["relevant_chunk_ids"]) - set(before.get("relevant_chunk_ids") or [])
+    return {
+        "audited": True,
+        "audit": {
+            "outcome": outcome,
+            "too_easy": bool(record.get("too_easy")),
+            "extra_chunks": len(added),
+            "seed": seed,
+            "audited_at": now(),
+            "before": before,
+        },
+    }
+
+
+def audit_plan(store: EvalStore) -> dict | None:
+    """The saved audit sample (audit.json), or None if no audit has been started."""
+    path = store.directory / AUDIT
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def audit_summary(records: Iterable[dict], plan: dict | None = None) -> dict:
+    """Counts over audited records, each with a 95% Wilson interval for its share.
+    ``plan`` is audit.json (how many were picked, with which seed)."""
+    from fidel.eval.significance import wilson_interval
+
+    audited = [r for r in records if r.get("audited")]
+    n = len(audited)
+    counts = {o: sum(r["audit"]["outcome"] == o for r in audited) for o in AUDIT_OUTCOMES}
+    counts["too_easy"] = sum(bool(r["audit"]["too_easy"]) for r in audited)
+    counts["extra_chunks"] = sum(r["audit"]["extra_chunks"] > 0 for r in audited)
+    return {
+        "planned": plan["n"] if plan else None,
+        "seed": plan["seed"] if plan else None,
+        "audited": n,
+        "counts": {
+            k: {"count": c, "share": c / n if n else None, "wilson95": wilson_interval(c, n)}
+            for k, c in counts.items()
+        },
+    }

@@ -125,6 +125,87 @@ def breakdowns(records: Sequence[dict], per_question: dict[str, list[dict]]) -> 
 # --------------------------------------------------------------------------- markdown
 
 
+FOLD_CAVEAT = (
+    "The drafts were written from the passage, so the questions mostly use the article's own "
+    "spelling. bm25 against bm25:no-fold (homophone folding on and off) therefore says little "
+    "about real user queries, which spell the same word in different ways. Folding stays on, "
+    "its current setting."
+)
+
+
+REVIEWER = "Dagim Tsegaye Israel (project maintainer, native Amharic speaker)"
+NOT_AUDITED = (
+    "The set has not been independently audited, so some wrong answers, questions close to "
+    "the passage's wording, or unmarked relevant chunks may remain."
+)
+
+
+def about_questions(accepted_by_origin: dict[str, int], n_scored: int, split: str) -> list[str]:
+    """Where the questions come from, how they were reviewed, and what that means for
+    fold vs no-fold. ``accepted_by_origin`` counts accepted questions over all splits."""
+    drafts = accepted_by_origin.get("llm_draft", 0)
+    own = accepted_by_origin.get("user", 0)
+    step4 = accepted_by_origin.get("step4_check", 0)
+    total = drafts + own + step4
+    parts = [f"{drafts} LLM drafts"]
+    if own:
+        parts.append(f"{own} written by the reviewer")
+    if step4:
+        parts.append(f"{step4} kept from the Step 4 search check")
+    kinds = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    first = (
+        f"All {total} questions ({kinds}) were accepted by {REVIEWER} using the review tool. "
+        f"{NOT_AUDITED} This page scores the {n_scored} in the {split} split."
+    )
+    return [first, "", FOLD_CAVEAT]
+
+
+AUDIT_ROWS = (
+    ("kept", "kept (question and answer unchanged)"),
+    ("edited", "edited"),
+    ("rejected", "rejected"),
+    ("too_easy", "marked too easy"),
+    ("extra_chunks", "got extra relevant chunks"),
+)
+
+
+def render_audit(audit: dict | None, heading: str = "##") -> list[str]:
+    """The audit section, only when an audit has been started (data/evalset/audit.json):
+    what was checked and the outcome counts with Wilson intervals."""
+    if not audit or not audit.get("planned"):
+        return []  # no audit started (`uv run poe review --audit N`): no section
+    lines = [f"{heading} Review audit", ""]
+    lines += [
+        f"A random {audit['planned']} of the accepted LLM drafts (seed {audit['seed']}, "
+        "`data/evalset/audit.json`)",
+        "were picked for a detailed check: one at a time with the passage, with the same",
+        "accept / edit / reject / too easy / extra-chunk controls.",
+        f"Checked so far: **{audit['audited']} of {audit['planned']}**.",
+        "",
+    ]
+    if not audit["audited"]:
+        return lines
+    lines += [
+        "| outcome | count | share | 95% Wilson interval |",
+        "| --- | --- | --- | --- |",
+    ]
+    for key, label in AUDIT_ROWS:
+        c = audit["counts"][key]
+        low, high = c["wilson95"]
+        lines.append(
+            f"| {label} | {c['count']} of {audit['audited']} | {c['share']:.2f} | "
+            f"{low:.2f}–{high:.2f} |"
+        )
+    lines += [
+        "",
+        "Kept, edited and rejected add up to the number checked. Too easy and extra chunks are",
+        "flags on top of those. The interval is for the share among all accepted drafts, if",
+        "the checked ones are a fair sample of them.",
+        "",
+    ]
+    return lines
+
+
 def _num(value, digits: int = 3) -> str:
     return "–" if value is None else f"{value:.{digits}f}"
 
@@ -150,8 +231,15 @@ def render_markdown(result: dict) -> str:
     ]
     if n == 0:
         lines += ["No accepted questions in this split yet.", ""]
-        return "\n".join(lines)
+        return "\n".join(lines + render_audit(result.get("audit")))
 
+    lines += [
+        "## About these questions",
+        "",
+        *about_questions(meta.get("accepted_by_origin", {}), n, meta["split"]),
+        "",
+        *render_audit(result.get("audit")),
+    ]
     lines += [
         "## Results",
         "",

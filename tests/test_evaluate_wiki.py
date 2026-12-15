@@ -103,3 +103,57 @@ def test_markdown_empty_and_full():
         }
     )
     assert "Too few questions to compare" in md1 and "| bm25 | chunk_mrr@10" not in md1
+
+
+def test_about_questions_wording():
+    text = evaluate.about_questions({"llm_draft": 150, "step4_check": 1}, 113, "test")
+    assert text[0] == (
+        "All 151 questions (150 LLM drafts and 1 kept from the Step 4 search check) were "
+        "accepted by Dagim Tsegaye Israel (project maintainer, native Amharic speaker) using "
+        "the review tool. The set has not been independently audited, so some wrong answers, "
+        "questions close to the passage's wording, or unmarked relevant chunks may remain. "
+        "This page scores the 113 in the test split."
+    )
+    assert "says little about real user queries" in text[-1]
+    assert "Folding stays on" in text[-1]
+    mixed = evaluate.about_questions({"llm_draft": 80, "user": 20, "step4_check": 1}, 70, "dev")
+    assert "(80 LLM drafts, 20 written by the reviewer and 1 kept from" in mixed[0]
+    assert "(5 LLM drafts) were" in evaluate.about_questions({"llm_draft": 5}, 5, "all")[0]
+    md = render_markdown(
+        {
+            "meta": META
+            | {"n_questions": 2, "accepted_by_origin": {"llm_draft": 2}, "split": "test"},
+            "summary": evaluate.summarize(per_question(2)),
+            "comparisons": compare(per_question(2)),
+            "breakdowns": breakdowns(RECORDS[:2], per_question(2)),
+        }
+    )
+    assert "## About these questions" in md and "All 2 questions (2 LLM drafts)" in md
+    assert "has not been independently audited" in md
+    assert "Review audit" not in md  # no audit started: no section
+
+
+def audit_result(audited, counts):
+    from fidel.eval.significance import wilson_interval
+
+    return {
+        "planned": 30,
+        "seed": 20261215,
+        "audited": audited,
+        "counts": {
+            k: {"count": c, "share": c / audited, "wilson95": wilson_interval(c, audited)}
+            for k, c in counts.items()
+        },
+    }
+
+
+def test_render_audit():
+    pending = evaluate.render_audit({"planned": 30, "seed": 1, "audited": 0, "counts": {}})
+    assert "Checked so far: **0 of 30**." in pending and not any("|" in x for x in pending)
+    counts = {"kept": 24, "edited": 4, "rejected": 2, "too_easy": 3, "extra_chunks": 1}
+    lines = evaluate.render_audit(audit_result(30, counts), heading="###")
+    text = "\n".join(lines)
+    assert lines[0] == "### Review audit" and "seed 20261215" in text
+    assert "| kept (question and answer unchanged) | 24 of 30 | 0.80 | 0.63–0.90 |" in text
+    assert "| rejected | 2 of 30 | 0.07 | 0.02–0.21 |" in text
+    assert "| marked too easy | 3 of 30 |" in text

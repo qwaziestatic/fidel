@@ -78,9 +78,16 @@ async function api(path, body) {
 }
 function say(text, cls="ok") { const m = $("#msg"); m.textContent = text; m.className = cls; }
 
+let auditMode = false;
 async function refreshCounts() {
   const s = await api("/api/summary");
-  $("#counts").textContent =
+  auditMode = !!s.audit;
+  if (auditMode) {
+    $("#nav-review").textContent = "Audit";
+    document.title = "Fidel review: audit";
+  }
+  $("#counts").textContent = (auditMode ?
+    `AUDIT ${s.audit.done} of ${s.audit.n} done (seed ${s.audit.seed}) · ` : "") +
     `drafts left ${s.drafts_left} of ${s.drafts} · accepted ${s.accepted} ` +
     `(edited ${s.edited}, mine ${s.own}, too easy ${s.too_easy}) · rejected ${s.rejected} · ` +
     `dev ${s.dev} / test ${s.test}`;
@@ -166,10 +173,12 @@ async function showItem(id) {
   state = { id, goldId: it.chunk.chunk_id, relevant: new Set(rec ? rec.relevant_chunk_ids : []),
             relRows: Object.fromEntries(it.relevant.map(r => [r.chunk_id, r])), lastResults: null };
   state.opts = () => ({ gold: false, goldId: state.goldId, relevant: state.relevant });
-  const status = rec ? `<span class="pill ${rec.status}">${rec.status}</span>` +
+  const audit = it.audit ? `<span class="pill easy">audit${rec && rec.audited ?
+      ": " + esc(rec.audit.outcome) : ""}</span>` : "";
+  const status = audit + (rec ? `<span class="pill ${rec.status}">${rec.status}</span>` +
       (rec.split ? `<span class="pill">${rec.split}</span>` : "") +
       (rec.too_easy ? `<span class="pill easy">too easy</span>` : "") +
-      `<span class="pill">overlap ${rec.overlap}</span>` : `<span class="pill">new draft</span>`;
+      `<span class="pill">overlap ${rec.overlap}</span>` : `<span class="pill">new draft</span>`);
   const was = it.draft && rec && rec.edited ?
       `<div class="draft-was">Draft was: ${esc(it.draft.question)} — ${esc(it.draft.answer)}</div>` : "";
   $("#view").innerHTML = `<div class="grid">
@@ -217,17 +226,13 @@ async function submit(status) {
 }
 
 async function nextDraft(skipId) {
-  if (skipId) {
-    const items = await api("/api/items");
-    const open = items.filter(i => i.status === "draft");
-    const at = open.findIndex(i => i.id === skipId);
-    const nxt = open[at + 1] || open[0];
-    if (nxt && nxt.id !== skipId) return showItem(nxt.id);
-  }
-  const n = await api("/api/next");
+  const n = await api("/api/next" + (skipId ? "?after=" + encodeURIComponent(skipId) : ""));
   if (n.id) return showItem(n.id);
-  $("#view").innerHTML = `<div class="card">No drafts left to review. Write your own questions,
-    or open any item from "All items" to change it.</div>`;
+  if (skipId) return say("Nothing else left; this is the last open item.", "err");
+  $("#view").innerHTML = auditMode
+    ? `<div class="card">Audit finished: every sampled draft has been checked.</div>`
+    : `<div class="card">No drafts left to review. Write your own questions,
+       or open any item from "All items" to change it.</div>`;
 }
 
 // ------------------------------------------------------------------ your own question

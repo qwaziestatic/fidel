@@ -3,7 +3,8 @@
 Modes: bm25 (homophone folding on), bm25:no-fold (a second BM25 index with folding off,
 built once in data/index/wiki-bm25-nofold/), dense, hybrid:weighted (the default search) and
 hybrid:rrf. Reports MRR@10 and Hit@10 at chunk and article level, a paired comparison of
-each mode with hybrid weighted, and breakdowns by origin, topic and word overlap.
+each mode with hybrid weighted, breakdowns by origin, topic and word overlap, and the review
+audit when one has been started (counts with 95% Wilson intervals).
 
 Only accepted questions of the test split are scored by default; dev (about 30%) is kept for
 tuning (BM25 length normalization, hybrid weights): `--split dev`. Writes
@@ -28,7 +29,7 @@ from pathlib import Path
 from fidel import settings
 from fidel.eval.results import git_commit
 from fidel.evalset import evaluate
-from fidel.evalset.store import SPLIT_SEED, EvalStore
+from fidel.evalset.store import SPLIT_SEED, EvalStore, audit_plan, audit_summary
 from fidel.ingest.corpus import BM25_DIR, WIKI_DIR
 from fidel.retrieval.search import (
     CANDIDATES,
@@ -131,6 +132,8 @@ def main() -> None:
             "split": args.split,
             "n_questions": len(records),
             "counts_by_split": counts,
+            "counts_by_origin": dict(sorted(Counter(r["origin"] for r in records).items())),
+            "accepted_by_origin": dict(sorted(Counter(r["origin"] for r in accepted).items())),
             "split_seed": SPLIT_SEED,
             "reviewed_sha256": hashlib.sha256(reviewed_bytes).hexdigest(),
             "dump": dump["file"],
@@ -145,6 +148,7 @@ def main() -> None:
             "date": date.today().isoformat(),
             "seconds": round(seconds, 1),
         },
+        "audit": audit_summary(store.reviewed(), audit_plan(store)),
         "summary": evaluate.summarize(per_question) if records else {},
         "comparisons": evaluate.compare(per_question) if records else {},
         "breakdowns": evaluate.breakdowns(records, per_question) if records else {},
