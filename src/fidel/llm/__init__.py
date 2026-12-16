@@ -1,5 +1,14 @@
-"""LLM access: a small client with retries and an on-disk cache (Step 7 extends it)."""
+"""LLM access: providers behind one client with retries, pacing, a daily budget and a cache."""
 
-from fidel.llm.client import LLMClient, LLMError, default_client
+from fidel.llm.client import Completion, LLMClient, LLMError, QuotaExhausted, Reply
+from fidel.llm.providers import default_client, make_client
 
-__all__ = ["LLMClient", "LLMError", "default_client"]
+__all__ = [
+    "Completion",
+    "LLMClient",
+    "LLMError",
+    "QuotaExhausted",
+    "Reply",
+    "default_client",
+    "make_client",
+]

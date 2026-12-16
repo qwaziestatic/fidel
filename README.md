@@ -49,6 +49,30 @@ uv run poe eval-wiki         # score all search modes on the test split -> resul
 Drafting needs `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env`. The set lives in
 `data/evalset/` and is committed; its data card is `data/evalset/README.md`.
 
+## Cited answers
+
+```sh
+uv run python -m fidel.answer "ዓባይ ወንዝ የት ይጀምራል?"   # one answer, with its sources
+uv run poe draft-unanswerable   # check the 15 questions with no answer in Wikipedia
+uv run poe eval-answers         # answer + judge the test questions -> results/answers.md
+uv run poe grade-agreement      # your grades in results/answers_sample.md vs the judge
+```
+
+`fidel.answer` gives the model the top 5 hybrid-search passages and asks for an Amharic answer
+from those passages only, with citations like [1][2], or the refusal "በምንጮቹ ውስጥ መልስ
+አላገኘሁም". Citations to passages that were not given are removed. `LLM_MODEL` writes the
+answers and `JUDGE_MODEL` grades them, so no model grades itself. Both run at temperature 0.
+Answers that contain letters outside Ethiopic script are flagged, not changed.
+`eval-answers` runs every answer prompt version (`PROMPTS` in `src/fidel/answer.py`) on the same
+questions and compares them in `results/answers.md`. A new version becomes the default only if
+it has no more false refusals and no fewer judge-correct answers.
+
+The free tier allows 15 requests a minute and 500 a day per model. The client paces its
+requests and caches every reply in `data/llm_cache/`. It counts requests per model and per day
+(the quota resets at midnight Pacific time) and stops cleanly at the limit; a re-run the next
+day resumes from the cache. `eval-answers` prints the requests it needs before sending any
+(`--plan` prints only that).
+
 ## Evaluation gate (CI)
 
 Every pull request runs `uv run poe eval-gate`, which:

@@ -16,6 +16,8 @@ scratch.
 | `sample.json` | the sampled chunks, with the seed and parameters that picked them |
 | `drafts.jsonl` | one LLM-drafted question and short answer per sampled chunk (`status: draft`) |
 | `reviewed.jsonl` | every reviewed question: the evaluation set itself |
+| `unanswerable.jsonl` | 15 questions whose answer is not in Amharic Wikipedia (Step 7) |
+| `unanswerable_candidates.jsonl` | all 20 written candidates for those, with each check |
 
 Field meanings are in the docstring of `src/fidel/evalset/store.py`.
 
@@ -50,6 +52,43 @@ Field meanings are in the docstring of `src/fidel/evalset/store.py`.
 5. **Other sources.** `step4-1` ("የኢትዮጵያ ዋና ከተማ", gold chunk 1547-0, Addis Ababa) comes
    from the Step 4 search check (`scripts/check_wiki_search.py`). It was not drafted by the LLM
    or written by the reviewer: its `origin` is `step4_check`.
+
+## Questions with no answer in Wikipedia
+
+`unanswerable.jsonl` holds 15 questions used to measure refusals in the answer evaluation
+(`scripts/eval_answers.py`). Their `origin` is `unanswerable`, `answer` is null and they have
+no relevant chunks. All are in the test split.
+
+- **Kinds**, 5 each:
+  - `after_dump`: the outcome of an event scheduled after the dump date (2026-12-01),
+    such as the 2027 Africa Cup of Nations;
+  - `nonexistent`: a person, place or thing with an invented name;
+  - `near_miss`: an entity with an article, asking a well-known fact the article does not
+    state, such as the year Lalibela's churches became a UNESCO World Heritage site.
+- **Drafting.** The candidates are written in `src/fidel/evalset/unanswerable.py` by Claude, the
+  AI assistant that builds this project. Each one records:
+  - the event date (`after_dump`);
+  - the invented name (`nonexistent`);
+  - or the article's page id and the true answer (`near_miss`).
+
+  First, `gemini-3.5-flash-lite` drafted them over three prompt versions. Those drafts were
+  dropped, because they kept:
+  - false premises, such as a 2028 French presidential election;
+  - facts already known before the dump, such as the 2030 World Cup hosts;
+  - real places drafted as invented ones;
+  - unknowable facts.
+
+  They are still in the LLM cache, but not in this set.
+- **Check** (`scripts/draft_unanswerable.py`). Each candidate went through hybrid search, and
+  `gemini-3.1-flash-lite` (prompt in the same module) read the top 10 chunks and said whether
+  any of them answers it, fully or partly. For a near-miss it also read every chunk of the
+  article, because search may not rank that article. Only candidates that no chunk answers
+  were kept: the first 5 of each kind in list order. All 20 candidates passed. The near-miss
+  answers were also searched for by keyword across all chunks (for example the year next to
+  the article name), and none were found. Each record stores the chunk ids that were read
+  and the checker's reason.
+- **Review.** These 15 questions have not been reviewed by a native speaker
+  (`human_reviewed: false`). The wording may read less naturally than the reviewed questions.
 
 ## Splits
 
@@ -87,6 +126,7 @@ that appear in its gold chunk. Results are reported by overlap band next to the 
   no category that matches and fall under "other".
 - Relevance labels are only as complete as the reviewer's searching. A chunk that answers a
   question but was never marked counts as a miss.
+- The 15 unanswerable questions were written and checked without a native speaker's review.
 - Counts and scores are not written here. They come from `scripts/eval_wiki.py`
   (`results/wiki_eval.md`).
 

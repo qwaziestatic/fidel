@@ -1,5 +1,6 @@
 import json
 import random
+from datetime import UTC, datetime
 
 import httpx2
 import pytest
@@ -7,7 +8,19 @@ from google.genai import errors
 
 from fidel import settings
 from fidel.llm import client as llm
-from fidel.llm.client import LLMClient, LLMError, backoff_delay, server_retry_delay
+from fidel.llm import providers
+from fidel.llm.client import (
+    LLMClient,
+    LLMError,
+    QuotaExhausted,
+    Reply,
+    UsageLedger,
+    backoff_delay,
+    is_daily_quota_error,
+    next_reset,
+    quota_day,
+    server_retry_delay,
+)
 
 SECRET = "sk-test-not-a-real-key-123456"
 
@@ -23,6 +36,30 @@ def rate_limited(delay="7s"):
         }
     }
     return errors.ClientError(429, body)
+
+
+def daily_quota_error():
+    violation = {
+        "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+        "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+        "quotaValue": "500",
+    }
+    body = {
+        "error": {
+            "code": 429,
+            "message": "quota",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+                {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [violation]},
+                {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "30s"},
+            ],
+        }
+    }
+    return errors.ClientError(429, body)
+
+
+def cache_records(directory):
+    return [f for f in directory.iterdir() if f.name != llm.USAGE_FILE]
 
 
 class FakeTransport:
@@ -87,7 +124,7 @@ def test_bad_model_or_key_fails_at_once(tmp_path):
     with pytest.raises(LLMError) as info:
         c.generate("p")
     assert info.value.code == 404 and "NOT_FOUND" in str(info.value)
-    assert sleeps == [] and not list(tmp_path.iterdir())
+    assert sleeps == [] and not cache_records(tmp_path)
 
 
 def test_retries_run_out(tmp_path):
@@ -121,13 +158,14 @@ def test_key_never_in_repr_or_cache(tmp_path, monkeypatch):
         seen["key"] = api_key
         return FakeTransport(['{"x": 1}'])
 
-    monkeypatch.setattr(llm, "gemini_transport", fake_transport)
-    c = llm.default_client(cache_dir=tmp_path)
+    monkeypatch.setattr(providers, "gemini_transport", fake_transport)
+    c = providers.default_client(cache_dir=tmp_path)
     assert seen["key"] == SECRET  # handed to the SDK only
     c.generate_json("p")
     assert SECRET not in repr(c) and SECRET not in str(vars(c))
     for f in tmp_path.iterdir():
         assert SECRET not in f.read_text(encoding="utf-8")
+    for f in cache_records(tmp_path):
         assert json.loads(f.read_text(encoding="utf-8"))["model"] == "m-1"
 
 
@@ -148,4 +186,127 @@ def test_placeholder_key_refused(monkeypatch):
 def test_unsupported_provider(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "other")
     with pytest.raises(SystemExit):
-        llm.default_client(cache_dir=None)
+        providers.default_client(cache_dir=None)
+
+
+def test_ollama_is_a_stub(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("LLM_MODEL", "m-1")
+    with pytest.raises(NotImplementedError):
+        providers.default_client(cache_dir=None)
+
+
+@pytest.mark.parametrize("value", ["", "your-judge-model-name"])
+def test_judge_model_never_guessed(monkeypatch, value):
+    monkeypatch.setenv("JUDGE_MODEL", value)
+    with pytest.raises(SystemExit):
+        settings.judge_model()
+
+
+def test_roles_pick_their_own_model(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_MODEL", "writer-1")
+    monkeypatch.setenv("JUDGE_MODEL", "judge-1")
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.setenv("LLM_REQUESTS_PER_MINUTE", "15")
+    monkeypatch.setenv("LLM_REQUESTS_PER_DAY", "500")
+    monkeypatch.setattr(providers, "gemini_transport", lambda key: FakeTransport([]))
+    answer = providers.make_client("answer", cache_dir=tmp_path)
+    judge = providers.make_client("judge", cache_dir=tmp_path)
+    assert (answer.model, judge.model) == ("writer-1", "judge-1")
+    assert answer.min_interval == pytest.approx(4.5) and answer.daily_limit == 500
+    unpaced = providers.make_client("judge", cache_dir=tmp_path, paced=False)
+    assert unpaced.min_interval == 0 and unpaced.daily_limit is None
+    with pytest.raises(ValueError):
+        providers.make_client("grader", cache_dir=tmp_path)
+
+
+def test_usage_and_latency_cached(tmp_path):
+    usage = {"prompt_tokens": 10, "output_tokens": 3, "total_tokens": 13}
+    c, _ = make(FakeTransport([Reply("hi", usage)]), tmp_path)
+    first = c.complete("p", temperature=0)
+    assert first.text == "hi" and first.usage == usage and not first.cached
+    assert first.latency_s is not None and first.latency_s >= 0
+    again = c.complete("p", temperature=0)
+    assert again.cached and again.usage == usage and again.latency_s == first.latency_s
+    assert c.is_cached("p", temperature=0) and not c.is_cached("p", temperature=0.5)
+
+
+class Clock:
+    def __init__(self):
+        self.t = 100.0
+
+    def __call__(self):
+        return self.t
+
+    def sleep(self, seconds):
+        self.t += seconds
+
+
+def test_pacing_waits_between_requests_not_cache_hits(tmp_path):
+    clock = Clock()
+    sleeps = []
+
+    def sleep(s):
+        sleeps.append(s)
+        clock.sleep(s)
+
+    c = LLMClient(
+        "m-1",
+        FakeTransport(["a", "b"]),
+        cache_dir=tmp_path,
+        sleep=sleep,
+        clock=clock,
+        min_interval=4.5,
+    )
+    c.generate("p1")
+    c.generate("p1")  # cache hit: no wait
+    clock.t += 1.0
+    c.generate("p2")
+    assert sleeps == [pytest.approx(3.5)]
+
+
+def fixed_now(text):
+    return lambda: datetime.fromisoformat(text)
+
+
+def test_daily_budget_stops_before_sending(tmp_path):
+    ledger = UsageLedger(tmp_path / "usage.json", now=fixed_now("2026-12-16T20:00:00+00:00"))
+    t = FakeTransport(["a", "b", "c"])
+    c = LLMClient("m-1", t, cache_dir=tmp_path, sleep=lambda s: None, daily_limit=2, ledger=ledger)
+    c.generate("p1")
+    c.generate("p2")
+    assert c.remaining_today() == 0
+    with pytest.raises(QuotaExhausted) as info:
+        c.generate("p3")
+    assert len(t.calls) == 2 and info.value.limit == 2
+    assert c.generate("p1") == "a"  # the cache still answers
+    # The budget is per model and per Pacific day; another script sees the same count.
+    other = UsageLedger(tmp_path / "usage.json", now=fixed_now("2026-12-16T20:00:00+00:00"))
+    assert other.used("m-1") == 2 and other.used("m-2") == 0
+    tomorrow = UsageLedger(tmp_path / "usage.json", now=fixed_now("2026-12-17T09:00:00+00:00"))
+    assert tomorrow.used("m-1") == 0
+
+
+def test_server_daily_quota_error_stops_without_retry(tmp_path):
+    t = FakeTransport([daily_quota_error(), "never"])
+    c, sleeps = make(t, tmp_path, daily_limit=500)
+    with pytest.raises(QuotaExhausted):
+        c.generate("p")
+    assert sleeps == [] and len(t.calls) == 1
+    with pytest.raises(QuotaExhausted):  # marked exhausted: no second request today
+        c.generate("q")
+    assert len(t.calls) == 1
+
+
+def test_quota_day_is_pacific():
+    # 2026-12-17 07:59 UTC is still 2026-12-16 in Los Angeles (UTC-8).
+    assert quota_day(datetime(2026, 12, 17, 7, 59, tzinfo=UTC)) == "2026-12-16"
+    assert quota_day(datetime(2026, 12, 17, 8, 1, tzinfo=UTC)) == "2026-12-17"
+    reset = next_reset(datetime(2026, 12, 16, 20, 0, tzinfo=UTC))
+    assert reset.astimezone(UTC) == datetime(2026, 12, 17, 8, 0, tzinfo=UTC)
+
+
+def test_per_minute_429_is_not_a_daily_error():
+    assert not is_daily_quota_error(rate_limited())
+    assert is_daily_quota_error(daily_quota_error())

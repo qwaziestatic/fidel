@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import time
 from collections import Counter
 from pathlib import Path
 
@@ -98,17 +97,11 @@ def main() -> None:
     parser.add_argument("--min-words", type=int, default=MIN_WORDS)
     parser.add_argument("--resample", action="store_true", help="replace data/evalset/sample.json")
     parser.add_argument("--limit", type=int, help="draft only the first N sampled chunks")
-    parser.add_argument(
-        "--min-interval",
-        type=float,
-        default=4.5,
-        help="seconds between API calls (free-tier rate limits); cache hits do not wait",
-    )
     parser.add_argument("--evalset-dir", type=Path, default=None)
     args = parser.parse_args()
 
     from fidel.db import connect
-    from fidel.llm import LLMError, default_client
+    from fidel.llm import LLMError, QuotaExhausted, default_client
 
     store = EvalStore(args.evalset_dir) if args.evalset_dir else EvalStore()
     conn = connect(register_vector=False, autocommit=True)
@@ -127,25 +120,18 @@ def main() -> None:
     print(f"{len(picks) - len(todo)} of {len(picks)} already drafted; drafting {len(todo)}")
 
     failed = []
-    last_call = 0.0
     for i, pick in enumerate(todo, start=1):
         row = lookup.row(pick["chunk_id"])
-        calls_before = client.calls
-        if not drafting.is_cached(client, row["title"], row["text"]):
-            wait = args.min_interval - (time.monotonic() - last_call)
-            if wait > 0:
-                time.sleep(wait)
         try:
             out = drafting.draft(client, row["title"], row["text"])
+        except QuotaExhausted as exc:
+            raise SystemExit(f"Stopping: {exc}. Re-run then; drafts so far are saved.") from None
         except LLMError as exc:
             if exc.code in FATAL_CODES:
                 raise SystemExit(f"LLM request refused ({exc.code}): {exc}. Stopping.") from None
             print(f"  [{i}/{len(todo)}] {pick['chunk_id']}: failed ({exc}); skipped")
             failed.append(pick["chunk_id"])
             continue
-        finally:
-            if client.calls > calls_before:
-                last_call = time.monotonic()
         append_jsonl(
             store.drafts_path,
             {

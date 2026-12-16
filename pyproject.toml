@@ -104,6 +104,20 @@ cmd = "python scripts/eval_gate.py"
 help = "Score every search mode on the accepted test questions (results/wiki_eval.*)"
 cmd = "python scripts/eval_wiki.py"
 
+[tool.poe.tasks.draft-unanswerable]
+help = "Draft and check the 15 questions whose answers are not in Wikipedia (cached LLM calls)"
+cmd = "python scripts/draft_unanswerable.py"
+env = { HF_HUB_DISABLE_PROGRESS_BARS = "1", PYTHONUNBUFFERED = "1" }
+
+[tool.poe.tasks.eval-answers]
+help = "Answer and judge the test questions (results/answers.*); prints the request plan first"
+cmd = "python scripts/eval_answers.py"
+env = { HF_HUB_DISABLE_PROGRESS_BARS = "1", PYTHONUNBUFFERED = "1" }
+
+[tool.poe.tasks.grade-agreement]
+help = "Agreement between your grades in results/answers_sample.md and the LLM judge"
+cmd = "python scripts/grade_agreement.py"
+
 [tool.poe.tasks.bench-cpu]
 help = "Re-run every benchmark row (GPU-made embeddings must be in data/bench/emb/), then latency and RAM"
 sequence = [

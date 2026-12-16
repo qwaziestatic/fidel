@@ -47,6 +47,25 @@ def llm_model() -> str:
     return model
 
 
+def judge_model() -> str:
+    """JUDGE_MODEL from .env: the model that grades answers, kept apart from LLM_MODEL so a
+    model never grades its own answers. No default."""
+    model = os.environ.get("JUDGE_MODEL", "")
+    if not model or model == "your-judge-model-name":
+        raise SystemExit("JUDGE_MODEL is not set in .env")
+    return model
+
+
+def llm_requests_per_minute() -> float:
+    """Requests per minute allowed per model (free tier: 15)."""
+    return float(os.environ.get("LLM_REQUESTS_PER_MINUTE", 15))
+
+
+def llm_requests_per_day() -> int:
+    """Requests per day allowed per model (free tier: 500)."""
+    return int(os.environ.get("LLM_REQUESTS_PER_DAY", 500))
+
+
 def llm_api_key() -> str:
     """LLM_API_KEY from .env. Never print or log the returned value."""
     key = os.environ.get("LLM_API_KEY", "")
