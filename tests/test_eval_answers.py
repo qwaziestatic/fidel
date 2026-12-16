@@ -256,3 +256,10 @@ def test_compare_prompts_needs_same_questions():
     base = records()
     with pytest.raises(ValueError):
         R.compare_prompts(base, list(reversed(base)))
+
+
+def test_report_says_when_no_hand_grades_exist():
+    md = R.render_markdown(R.summarize(records()), {**META, "hand_grades": 0})
+    assert "No hand grades were made" in md and "no hand grades were made" in md
+    graded = R.render_markdown(R.summarize(records()), {**META, "hand_grades": 12})
+    assert "No hand grades" not in graded and "12 answers" in graded

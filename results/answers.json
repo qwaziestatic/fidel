@@ -1,7 +1,7 @@
 {
  "meta": {
   "created": "2026-12-16",
-  "commit": "d44831d-dirty",
+  "commit": "a2f5d07-dirty",
   "split": "test",
   "k": 5,
   "mode": "hybrid",
@@ -37,7 +37,8 @@
    "gemini-3.1-flash-lite": 195
   },
   "sample_seed": 20261217,
-  "n_records": 128
+  "n_records": 128,
+  "hand_grades": 0
  },
  "summary": {
   "n": {
@@ -264,8 +265,8 @@
   },
   "latency_s": {
    "retrieval": {
-    "median": 0.225,
-    "p95": 0.407,
+    "median": 0.17,
+    "p95": 0.944,
     "n": 128
    },
    "generation": {
@@ -515,8 +516,8 @@
    },
    "latency_s": {
     "retrieval": {
-     "median": 0.225,
-     "p95": 0.407,
+     "median": 0.17,
+     "p95": 0.944,
      "n": 128
     },
     "generation": {
@@ -769,8 +770,8 @@
    },
    "latency_s": {
     "retrieval": {
-     "median": 0.225,
-     "p95": 0.407,
+     "median": 0.17,
+     "p95": 0.944,
      "n": 128
     },
     "generation": {
@@ -1019,7 +1020,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.327,
+     "retrieval_s": 0.232,
      "generation_s": 5.188
     },
     "tokens": {
@@ -1100,7 +1101,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.312,
+     "retrieval_s": 0.125,
      "generation_s": 1.523
     },
     "tokens": {
@@ -1181,7 +1182,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.326,
+     "retrieval_s": 0.153,
      "generation_s": 1.621
     },
     "tokens": {
@@ -1275,7 +1276,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.72,
+     "retrieval_s": 0.099,
      "generation_s": 7.287
     },
     "tokens": {
@@ -1363,7 +1364,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.714,
+     "retrieval_s": 0.212,
      "generation_s": 1.554
     },
     "tokens": {
@@ -1451,7 +1452,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.223,
+     "retrieval_s": 0.287,
      "generation_s": 9.224
     },
     "tokens": {
@@ -1539,7 +1540,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.232,
+     "retrieval_s": 0.179,
      "generation_s": 1.196
     },
     "tokens": {
@@ -1620,7 +1621,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.337,
+     "retrieval_s": 0.253,
      "generation_s": 1.165
     },
     "tokens": {
@@ -1701,7 +1702,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.256,
+     "retrieval_s": 0.12,
      "generation_s": 2.021
     },
     "tokens": {
@@ -1789,7 +1790,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.23,
+     "retrieval_s": 0.13,
      "generation_s": 9.213
     },
     "tokens": {
@@ -1870,7 +1871,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.204,
+     "retrieval_s": 0.105,
      "generation_s": 10.534
     },
     "tokens": {
@@ -1958,7 +1959,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.228,
+     "retrieval_s": 0.098,
      "generation_s": 0.768
     },
     "tokens": {
@@ -2046,7 +2047,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.232,
+     "retrieval_s": 0.116,
      "generation_s": 2.151
     },
     "tokens": {
@@ -2127,7 +2128,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.317,
+     "retrieval_s": 0.17,
      "generation_s": 14.424
     },
     "tokens": {
@@ -2215,7 +2216,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.306,
+     "retrieval_s": 0.094,
      "generation_s": 1.786
     },
     "tokens": {
@@ -2303,7 +2304,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.272,
+     "retrieval_s": 0.151,
      "generation_s": 6.842
     },
     "tokens": {
@@ -2384,7 +2385,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.137,
+     "retrieval_s": 0.102,
      "generation_s": 0.574
     },
     "tokens": {
@@ -2465,7 +2466,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.17,
+     "retrieval_s": 0.141,
      "generation_s": 7.071
     },
     "tokens": {
@@ -2553,7 +2554,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.175,
+     "retrieval_s": 0.083,
      "generation_s": 1.877
     },
     "tokens": {
@@ -2641,7 +2642,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.272,
+     "retrieval_s": 0.193,
      "generation_s": 5.953
     },
     "tokens": {
@@ -2729,7 +2730,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.204,
+     "retrieval_s": 0.11,
      "generation_s": 11.91
     },
     "tokens": {
@@ -2810,7 +2811,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.379,
+     "retrieval_s": 0.353,
      "generation_s": 1.454
     },
     "tokens": {
@@ -2891,7 +2892,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.183,
+     "retrieval_s": 0.107,
      "generation_s": 10.372
     },
     "tokens": {
@@ -2972,7 +2973,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.236,
+     "retrieval_s": 0.186,
      "generation_s": 1.245
     },
     "tokens": {
@@ -3053,7 +3054,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.195,
+     "retrieval_s": 0.119,
      "generation_s": 2.16
     },
     "tokens": {
@@ -3147,7 +3148,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.288,
+     "retrieval_s": 1.286,
      "generation_s": 1.135
     },
     "tokens": {
@@ -3235,7 +3236,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.302,
+     "retrieval_s": 0.265,
      "generation_s": 10.298
     },
     "tokens": {
@@ -3323,7 +3324,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.22,
+     "retrieval_s": 0.142,
      "generation_s": 2.253
     },
     "tokens": {
@@ -3417,7 +3418,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.277,
+     "retrieval_s": 0.122,
      "generation_s": 1.297
     },
     "tokens": {
@@ -3505,7 +3506,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.229,
+     "retrieval_s": 0.245,
      "generation_s": 1.158
     },
     "tokens": {
@@ -3595,7 +3596,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.252,
+     "retrieval_s": 0.485,
      "generation_s": 1.375
     },
     "tokens": {
@@ -3676,7 +3677,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.235,
+     "retrieval_s": 0.255,
      "generation_s": 2.899
     },
     "tokens": {
@@ -3764,7 +3765,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.196,
+     "retrieval_s": 0.1,
      "generation_s": 0.792
     },
     "tokens": {
@@ -3845,7 +3846,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.202,
+     "retrieval_s": 0.099,
      "generation_s": 1.002
     },
     "tokens": {
@@ -3926,7 +3927,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.185,
+     "retrieval_s": 0.118,
      "generation_s": 0.801
     },
     "tokens": {
@@ -4014,7 +4015,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.281,
+     "retrieval_s": 0.218,
      "generation_s": 1.474
     },
     "tokens": {
@@ -4102,7 +4103,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.251,
+     "retrieval_s": 0.165,
      "generation_s": 1.654
     },
     "tokens": {
@@ -4190,7 +4191,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.212,
+     "retrieval_s": 0.141,
      "generation_s": 0.873
     },
     "tokens": {
@@ -4271,7 +4272,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.222,
+     "retrieval_s": 0.197,
      "generation_s": 10.12
     },
     "tokens": {
@@ -4359,7 +4360,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.221,
+     "retrieval_s": 0.086,
      "generation_s": 9.769
     },
     "tokens": {
@@ -4453,7 +4454,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.21,
+     "retrieval_s": 0.127,
      "generation_s": 0.724
     },
     "tokens": {
@@ -4541,7 +4542,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.19,
+     "retrieval_s": 0.096,
      "generation_s": 7.819
     },
     "tokens": {
@@ -4629,7 +4630,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.195,
+     "retrieval_s": 0.179,
      "generation_s": 2.474
     },
     "tokens": {
@@ -4710,7 +4711,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.191,
+     "retrieval_s": 0.09,
      "generation_s": 0.998
     },
     "tokens": {
@@ -4791,7 +4792,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.206,
+     "retrieval_s": 0.135,
      "generation_s": 0.826
     },
     "tokens": {
@@ -4879,7 +4880,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.217,
+     "retrieval_s": 0.281,
      "generation_s": 10.184
     },
     "tokens": {
@@ -4973,7 +4974,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.194,
+     "retrieval_s": 0.21,
      "generation_s": 1.365
     },
     "tokens": {
@@ -5073,7 +5074,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.24,
+     "retrieval_s": 0.279,
      "generation_s": 1.648
     },
     "tokens": {
@@ -5161,7 +5162,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.223,
+     "retrieval_s": 0.155,
      "generation_s": 3.165
     },
     "tokens": {
@@ -5249,7 +5250,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.142,
+     "retrieval_s": 1.659,
      "generation_s": 1.043
     },
     "tokens": {
@@ -5343,7 +5344,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.314,
+     "retrieval_s": 0.206,
      "generation_s": 6.51
     },
     "tokens": {
@@ -5431,7 +5432,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.723,
+     "retrieval_s": 0.178,
      "generation_s": 10.675
     },
     "tokens": {
@@ -5519,7 +5520,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.248,
+     "retrieval_s": 0.154,
      "generation_s": 1.04
     },
     "tokens": {
@@ -5600,7 +5601,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.313,
+     "retrieval_s": 0.129,
      "generation_s": 0.813
     },
     "tokens": {
@@ -5688,7 +5689,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.214,
+     "retrieval_s": 0.1,
      "generation_s": 2.615
     },
     "tokens": {
@@ -5776,7 +5777,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.239,
+     "retrieval_s": 0.147,
      "generation_s": 1.371
     },
     "tokens": {
@@ -5864,7 +5865,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.198,
+     "retrieval_s": 0.087,
      "generation_s": 1.081
     },
     "tokens": {
@@ -5945,7 +5946,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.199,
+     "retrieval_s": 0.098,
      "generation_s": 0.955
     },
     "tokens": {
@@ -6033,7 +6034,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.362,
+     "retrieval_s": 0.187,
      "generation_s": 1.337
     },
     "tokens": {
@@ -6121,7 +6122,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.295,
+     "retrieval_s": 0.12,
      "generation_s": 3.082
     },
     "tokens": {
@@ -6209,7 +6210,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.422,
+     "retrieval_s": 0.159,
      "generation_s": 3.252
     },
     "tokens": {
@@ -6297,7 +6298,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.21,
+     "retrieval_s": 0.09,
      "generation_s": 0.779
     },
     "tokens": {
@@ -6385,7 +6386,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.186,
+     "retrieval_s": 0.113,
      "generation_s": 8.816
     },
     "tokens": {
@@ -6473,7 +6474,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.197,
+     "retrieval_s": 0.093,
      "generation_s": 0.877
     },
     "tokens": {
@@ -6561,7 +6562,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.354,
+     "retrieval_s": 0.165,
      "generation_s": 3.693
     },
     "tokens": {
@@ -6649,7 +6650,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.708,
+     "retrieval_s": 0.146,
      "generation_s": 0.648
     },
     "tokens": {
@@ -6737,7 +6738,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.104,
+     "retrieval_s": 0.138,
      "generation_s": 0.645
     },
     "tokens": {
@@ -6825,7 +6826,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.195,
+     "retrieval_s": 0.085,
      "generation_s": 2.322
     },
     "tokens": {
@@ -6913,7 +6914,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.242,
+     "retrieval_s": 0.134,
      "generation_s": 1.76
     },
     "tokens": {
@@ -7007,7 +7008,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.225,
+     "retrieval_s": 0.117,
      "generation_s": 1.619
     },
     "tokens": {
@@ -7095,7 +7096,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.304,
+     "retrieval_s": 0.168,
      "generation_s": 9.295
     },
     "tokens": {
@@ -7183,7 +7184,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.282,
+     "retrieval_s": 0.176,
      "generation_s": 9.337
     },
     "tokens": {
@@ -7271,7 +7272,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.177,
+     "retrieval_s": 0.094,
      "generation_s": 0.92
     },
     "tokens": {
@@ -7359,7 +7360,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.3,
+     "retrieval_s": 0.166,
      "generation_s": 1.381
     },
     "tokens": {
@@ -7440,7 +7441,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.208,
+     "retrieval_s": 0.161,
      "generation_s": 1.17
     },
     "tokens": {
@@ -7521,7 +7522,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.327,
+     "retrieval_s": 11.571,
      "generation_s": 1.315
     },
     "tokens": {
@@ -7609,7 +7610,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.301,
+     "retrieval_s": 0.648,
      "generation_s": 6.635
     },
     "tokens": {
@@ -7694,7 +7695,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.353,
+     "retrieval_s": 0.31,
      "generation_s": 7.432
     },
     "tokens": {
@@ -7782,7 +7783,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.66,
+     "retrieval_s": 0.17,
      "generation_s": 7.799
     },
     "tokens": {
@@ -7870,7 +7871,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.225,
+     "retrieval_s": 0.193,
      "generation_s": 0.883
     },
     "tokens": {
@@ -7958,7 +7959,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.236,
+     "retrieval_s": 0.286,
      "generation_s": 7.717
     },
     "tokens": {
@@ -8046,7 +8047,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.23,
+     "retrieval_s": 0.224,
      "generation_s": 7.127
     },
     "tokens": {
@@ -8127,7 +8128,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.259,
+     "retrieval_s": 0.145,
      "generation_s": 0.853
     },
     "tokens": {
@@ -8215,7 +8216,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.238,
+     "retrieval_s": 0.152,
      "generation_s": 1.146
     },
     "tokens": {
@@ -8303,7 +8304,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.613,
+     "retrieval_s": 0.085,
      "generation_s": 1.036
     },
     "tokens": {
@@ -8391,7 +8392,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.148,
+     "retrieval_s": 0.119,
      "generation_s": 1.142
     },
     "tokens": {
@@ -8479,7 +8480,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.316,
+     "retrieval_s": 0.19,
      "generation_s": 1.129
     },
     "tokens": {
@@ -8567,7 +8568,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.228,
+     "retrieval_s": 0.111,
      "generation_s": 3.132
     },
     "tokens": {
@@ -8655,7 +8656,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.222,
+     "retrieval_s": 0.215,
      "generation_s": 7.205
     },
     "tokens": {
@@ -8736,7 +8737,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.181,
+     "retrieval_s": 0.096,
      "generation_s": 0.902
     },
     "tokens": {
@@ -8830,7 +8831,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.26,
+     "retrieval_s": 0.174,
      "generation_s": 0.788
     },
     "tokens": {
@@ -8911,7 +8912,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.169,
+     "retrieval_s": 0.088,
      "generation_s": 7.257
     },
     "tokens": {
@@ -8999,7 +9000,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.261,
+     "retrieval_s": 0.153,
      "generation_s": 0.972
     },
     "tokens": {
@@ -9087,7 +9088,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.357,
+     "retrieval_s": 0.274,
      "generation_s": 1.2
     },
     "tokens": {
@@ -9168,7 +9169,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.181,
+     "retrieval_s": 0.113,
      "generation_s": 1.259
     },
     "tokens": {
@@ -9256,7 +9257,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.22,
+     "retrieval_s": 0.16,
      "generation_s": 0.784
     },
     "tokens": {
@@ -9350,7 +9351,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.182,
+     "retrieval_s": 0.186,
      "generation_s": 1.316
     },
     "tokens": {
@@ -9440,7 +9441,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.218,
+     "retrieval_s": 0.173,
      "generation_s": 0.763
     },
     "tokens": {
@@ -9521,7 +9522,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.257,
+     "retrieval_s": 0.188,
      "generation_s": 2.214
     },
     "tokens": {
@@ -9609,7 +9610,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.337,
+     "retrieval_s": 0.25,
      "generation_s": 3.786
     },
     "tokens": {
@@ -9697,7 +9698,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.353,
+     "retrieval_s": 0.147,
      "generation_s": 1.352
     },
     "tokens": {
@@ -9785,7 +9786,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.23,
+     "retrieval_s": 0.207,
      "generation_s": 6.5
     },
     "tokens": {
@@ -9873,7 +9874,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.289,
+     "retrieval_s": 0.246,
      "generation_s": 0.848
     },
     "tokens": {
@@ -9961,7 +9962,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.281,
+     "retrieval_s": 0.185,
      "generation_s": 0.524
     },
     "tokens": {
@@ -10049,7 +10050,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.144,
+     "retrieval_s": 12.614,
      "generation_s": 0.751
     },
     "tokens": {
@@ -10137,7 +10138,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.09,
+     "retrieval_s": 0.195,
      "generation_s": 0.894
     },
     "tokens": {
@@ -10225,7 +10226,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.129,
+     "retrieval_s": 0.26,
      "generation_s": 0.848
     },
     "tokens": {
@@ -10315,7 +10316,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.126,
+     "retrieval_s": 0.183,
      "generation_s": 0.808
     },
     "tokens": {
@@ -10403,7 +10404,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.361,
+     "retrieval_s": 0.283,
      "generation_s": 6.697
     },
     "tokens": {
@@ -10484,7 +10485,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.105,
+     "retrieval_s": 0.171,
      "generation_s": 0.73
     },
     "tokens": {
@@ -10574,7 +10575,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.107,
+     "retrieval_s": 0.213,
      "generation_s": 1.581
     },
     "tokens": {
@@ -10655,7 +10656,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.357,
+     "retrieval_s": 0.272,
      "generation_s": 5.665
     },
     "tokens": {
@@ -10736,7 +10737,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.183,
+     "retrieval_s": 0.326,
      "generation_s": 0.607
     },
     "tokens": {
@@ -10816,7 +10817,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.134,
+     "retrieval_s": 0.188,
      "generation_s": 1.059
     },
     "tokens": {
@@ -10896,7 +10897,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.133,
+     "retrieval_s": 0.217,
      "generation_s": 0.927
     },
     "tokens": {
@@ -10976,7 +10977,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.34,
+     "retrieval_s": 0.32,
      "generation_s": 6.565
     },
     "tokens": {
@@ -11056,7 +11057,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.146,
+     "retrieval_s": 0.292,
      "generation_s": 0.829
     },
     "tokens": {
@@ -11136,7 +11137,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.152,
+     "retrieval_s": 0.235,
      "generation_s": 0.89
     },
     "tokens": {
@@ -11216,7 +11217,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.149,
+     "retrieval_s": 0.297,
      "generation_s": 1.396
     },
     "tokens": {
@@ -11296,7 +11297,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.149,
+     "retrieval_s": 0.277,
      "generation_s": 4.974
     },
     "tokens": {
@@ -11376,7 +11377,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.2,
+     "retrieval_s": 0.253,
      "generation_s": 0.555
     },
     "tokens": {
@@ -11456,7 +11457,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.156,
+     "retrieval_s": 0.366,
      "generation_s": 0.925
     },
     "tokens": {
@@ -11536,7 +11537,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.185,
+     "retrieval_s": 1.103,
      "generation_s": 0.555
     },
     "tokens": {
@@ -11616,7 +11617,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.207,
+     "retrieval_s": 0.124,
      "generation_s": 0.953
     },
     "tokens": {
@@ -11696,7 +11697,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.195,
+     "retrieval_s": 15.161,
      "generation_s": 0.635
     },
     "tokens": {
@@ -11776,7 +11777,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.149,
+     "retrieval_s": 2.492,
      "generation_s": 1.321
     },
     "tokens": {
@@ -11856,7 +11857,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.164,
+     "retrieval_s": 0.236,
      "generation_s": 0.556
     },
     "tokens": {
@@ -11936,7 +11937,7 @@
     "mode": "hybrid",
     "k": 5,
     "latency": {
-     "retrieval_s": 0.125,
+     "retrieval_s": 0.165,
      "generation_s": 10.535
     },
     "tokens": {
@@ -12020,7 +12021,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.327,
+      "retrieval_s": 0.232,
       "generation_s": 3.105
      },
      "tokens": {
@@ -12101,7 +12102,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.312,
+      "retrieval_s": 0.125,
       "generation_s": 3.262
      },
      "tokens": {
@@ -12182,7 +12183,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.326,
+      "retrieval_s": 0.153,
       "generation_s": 5.798
      },
      "tokens": {
@@ -12276,7 +12277,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.72,
+      "retrieval_s": 0.099,
       "generation_s": 7.077
      },
      "tokens": {
@@ -12364,7 +12365,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.714,
+      "retrieval_s": 0.212,
       "generation_s": 2.084
      },
      "tokens": {
@@ -12452,7 +12453,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.223,
+      "retrieval_s": 0.287,
       "generation_s": 1.23
      },
      "tokens": {
@@ -12540,7 +12541,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.232,
+      "retrieval_s": 0.179,
       "generation_s": 1.232
      },
      "tokens": {
@@ -12628,7 +12629,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.337,
+      "retrieval_s": 0.253,
       "generation_s": 1.12
      },
      "tokens": {
@@ -12716,7 +12717,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.256,
+      "retrieval_s": 0.12,
       "generation_s": 1.133
      },
      "tokens": {
@@ -12804,7 +12805,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.23,
+      "retrieval_s": 0.13,
       "generation_s": 8.888
      },
      "tokens": {
@@ -12885,7 +12886,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.204,
+      "retrieval_s": 0.105,
       "generation_s": 7.593
      },
      "tokens": {
@@ -12973,7 +12974,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.228,
+      "retrieval_s": 0.098,
       "generation_s": 1.026
      },
      "tokens": {
@@ -13061,7 +13062,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.232,
+      "retrieval_s": 0.116,
       "generation_s": 6.865
      },
      "tokens": {
@@ -13149,7 +13150,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.317,
+      "retrieval_s": 0.17,
       "generation_s": 1.352
      },
      "tokens": {
@@ -13237,7 +13238,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.306,
+      "retrieval_s": 0.094,
       "generation_s": 0.933
      },
      "tokens": {
@@ -13325,7 +13326,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.272,
+      "retrieval_s": 0.151,
       "generation_s": 6.205
      },
      "tokens": {
@@ -13406,7 +13407,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.137,
+      "retrieval_s": 0.102,
       "generation_s": 0.801
      },
      "tokens": {
@@ -13494,7 +13495,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.17,
+      "retrieval_s": 0.141,
       "generation_s": 1.66
      },
      "tokens": {
@@ -13582,7 +13583,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.175,
+      "retrieval_s": 0.083,
       "generation_s": 1.347
      },
      "tokens": {
@@ -13670,7 +13671,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.272,
+      "retrieval_s": 0.193,
       "generation_s": 8.506
      },
      "tokens": {
@@ -13758,7 +13759,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.204,
+      "retrieval_s": 0.11,
       "generation_s": 1.388
      },
      "tokens": {
@@ -13846,7 +13847,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.379,
+      "retrieval_s": 0.353,
       "generation_s": 6.931
      },
      "tokens": {
@@ -13934,7 +13935,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.183,
+      "retrieval_s": 0.107,
       "generation_s": 0.801
      },
      "tokens": {
@@ -14022,7 +14023,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.236,
+      "retrieval_s": 0.186,
       "generation_s": 1.014
      },
      "tokens": {
@@ -14103,7 +14104,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.195,
+      "retrieval_s": 0.119,
       "generation_s": 0.963
      },
      "tokens": {
@@ -14203,7 +14204,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.288,
+      "retrieval_s": 1.286,
       "generation_s": 1.17
      },
      "tokens": {
@@ -14291,7 +14292,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.302,
+      "retrieval_s": 0.265,
       "generation_s": 6.211
      },
      "tokens": {
@@ -14379,7 +14380,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.22,
+      "retrieval_s": 0.142,
       "generation_s": 0.987
      },
      "tokens": {
@@ -14473,7 +14474,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.277,
+      "retrieval_s": 0.122,
       "generation_s": 5.813
      },
      "tokens": {
@@ -14561,7 +14562,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.229,
+      "retrieval_s": 0.245,
       "generation_s": 4.778
      },
      "tokens": {
@@ -14651,7 +14652,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.252,
+      "retrieval_s": 0.485,
       "generation_s": 5.306
      },
      "tokens": {
@@ -14732,7 +14733,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.235,
+      "retrieval_s": 0.255,
       "generation_s": 3.16
      },
      "tokens": {
@@ -14820,7 +14821,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.196,
+      "retrieval_s": 0.1,
       "generation_s": 2.486
      },
      "tokens": {
@@ -14923,7 +14924,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.202,
+      "retrieval_s": 0.099,
       "generation_s": 1.334
      },
      "tokens": {
@@ -15004,7 +15005,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.185,
+      "retrieval_s": 0.118,
       "generation_s": 1.026
      },
      "tokens": {
@@ -15092,7 +15093,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.281,
+      "retrieval_s": 0.218,
       "generation_s": 5.526
      },
      "tokens": {
@@ -15180,7 +15181,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.251,
+      "retrieval_s": 0.165,
       "generation_s": 0.898
      },
      "tokens": {
@@ -15268,7 +15269,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.212,
+      "retrieval_s": 0.141,
       "generation_s": 0.657
      },
      "tokens": {
@@ -15358,7 +15359,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.222,
+      "retrieval_s": 0.197,
       "generation_s": 6.821
      },
      "tokens": {
@@ -15446,7 +15447,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.221,
+      "retrieval_s": 0.086,
       "generation_s": 0.829
      },
      "tokens": {
@@ -15540,7 +15541,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.21,
+      "retrieval_s": 0.127,
       "generation_s": 0.716
      },
      "tokens": {
@@ -15628,7 +15629,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.19,
+      "retrieval_s": 0.096,
       "generation_s": 6.505
      },
      "tokens": {
@@ -15716,7 +15717,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.195,
+      "retrieval_s": 0.179,
       "generation_s": 7.048
      },
      "tokens": {
@@ -15806,7 +15807,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.191,
+      "retrieval_s": 0.09,
       "generation_s": 1.251
      },
      "tokens": {
@@ -15887,7 +15888,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.206,
+      "retrieval_s": 0.135,
       "generation_s": 6.906
      },
      "tokens": {
@@ -15975,7 +15976,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.217,
+      "retrieval_s": 0.281,
       "generation_s": 1.4
      },
      "tokens": {
@@ -16069,7 +16070,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.194,
+      "retrieval_s": 0.21,
       "generation_s": 1.285
      },
      "tokens": {
@@ -16165,7 +16166,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.24,
+      "retrieval_s": 0.279,
       "generation_s": 1.257
      },
      "tokens": {
@@ -16253,7 +16254,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.223,
+      "retrieval_s": 0.155,
       "generation_s": 0.552
      },
      "tokens": {
@@ -16341,7 +16342,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.142,
+      "retrieval_s": 1.659,
       "generation_s": 0.455
      },
      "tokens": {
@@ -16435,7 +16436,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.314,
+      "retrieval_s": 0.206,
       "generation_s": 5.042
      },
      "tokens": {
@@ -16523,7 +16524,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.723,
+      "retrieval_s": 0.178,
       "generation_s": 6.041
      },
      "tokens": {
@@ -16613,7 +16614,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.248,
+      "retrieval_s": 0.154,
       "generation_s": 0.822
      },
      "tokens": {
@@ -16694,7 +16695,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.313,
+      "retrieval_s": 0.129,
       "generation_s": 6.272
      },
      "tokens": {
@@ -16782,7 +16783,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.214,
+      "retrieval_s": 0.1,
       "generation_s": 5.311
      },
      "tokens": {
@@ -16870,7 +16871,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.239,
+      "retrieval_s": 0.147,
       "generation_s": 0.71
      },
      "tokens": {
@@ -16958,7 +16959,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.198,
+      "retrieval_s": 0.087,
       "generation_s": 1.027
      },
      "tokens": {
@@ -17046,7 +17047,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.199,
+      "retrieval_s": 0.098,
       "generation_s": 5.74
      },
      "tokens": {
@@ -17134,7 +17135,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.362,
+      "retrieval_s": 0.187,
       "generation_s": 4.983
      },
      "tokens": {
@@ -17215,7 +17216,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.295,
+      "retrieval_s": 0.12,
       "generation_s": 0.86
      },
      "tokens": {
@@ -17303,7 +17304,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.422,
+      "retrieval_s": 0.159,
       "generation_s": 0.804
      },
      "tokens": {
@@ -17391,7 +17392,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.21,
+      "retrieval_s": 0.09,
       "generation_s": 4.598
      },
      "tokens": {
@@ -17479,7 +17480,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.186,
+      "retrieval_s": 0.113,
       "generation_s": 0.759
      },
      "tokens": {
@@ -17567,7 +17568,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.197,
+      "retrieval_s": 0.093,
       "generation_s": 1.097
      },
      "tokens": {
@@ -17655,7 +17656,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.354,
+      "retrieval_s": 0.165,
       "generation_s": 2.248
      },
      "tokens": {
@@ -17743,7 +17744,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.708,
+      "retrieval_s": 0.146,
       "generation_s": 1.191
      },
      "tokens": {
@@ -17831,7 +17832,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.104,
+      "retrieval_s": 0.138,
       "generation_s": 2.708
      },
      "tokens": {
@@ -17919,7 +17920,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.195,
+      "retrieval_s": 0.085,
       "generation_s": 1.174
      },
      "tokens": {
@@ -18007,7 +18008,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.242,
+      "retrieval_s": 0.134,
       "generation_s": 1.009
      },
      "tokens": {
@@ -18095,7 +18096,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.225,
+      "retrieval_s": 0.117,
       "generation_s": 0.949
      },
      "tokens": {
@@ -18183,7 +18184,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.304,
+      "retrieval_s": 0.168,
       "generation_s": 0.877
      },
      "tokens": {
@@ -18271,7 +18272,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.282,
+      "retrieval_s": 0.176,
       "generation_s": 0.873
      },
      "tokens": {
@@ -18359,7 +18360,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.177,
+      "retrieval_s": 0.094,
       "generation_s": 4.07
      },
      "tokens": {
@@ -18447,7 +18448,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.3,
+      "retrieval_s": 0.166,
       "generation_s": 6.591
      },
      "tokens": {
@@ -18535,7 +18536,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.208,
+      "retrieval_s": 0.161,
       "generation_s": 3.264
      },
      "tokens": {
@@ -18616,7 +18617,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.327,
+      "retrieval_s": 11.571,
       "generation_s": 2.049
      },
      "tokens": {
@@ -18704,7 +18705,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.301,
+      "retrieval_s": 0.648,
       "generation_s": 7.846
      },
      "tokens": {
@@ -18792,7 +18793,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.353,
+      "retrieval_s": 0.31,
       "generation_s": 1.08
      },
      "tokens": {
@@ -18880,7 +18881,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.66,
+      "retrieval_s": 0.17,
       "generation_s": 0.755
      },
      "tokens": {
@@ -18968,7 +18969,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.225,
+      "retrieval_s": 0.193,
       "generation_s": 1.933
      },
      "tokens": {
@@ -19056,7 +19057,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.236,
+      "retrieval_s": 0.286,
       "generation_s": 0.891
      },
      "tokens": {
@@ -19144,7 +19145,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.23,
+      "retrieval_s": 0.224,
       "generation_s": 7.807
      },
      "tokens": {
@@ -19225,7 +19226,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.259,
+      "retrieval_s": 0.145,
       "generation_s": 2.414
      },
      "tokens": {
@@ -19313,7 +19314,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.238,
+      "retrieval_s": 0.152,
       "generation_s": 3.844
      },
      "tokens": {
@@ -19401,7 +19402,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.613,
+      "retrieval_s": 0.085,
       "generation_s": 10.094
      },
      "tokens": {
@@ -19489,7 +19490,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.148,
+      "retrieval_s": 0.119,
       "generation_s": 10.342
      },
      "tokens": {
@@ -19577,7 +19578,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.316,
+      "retrieval_s": 0.19,
       "generation_s": 27.468
      },
      "tokens": {
@@ -19665,7 +19666,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.228,
+      "retrieval_s": 0.111,
       "generation_s": 4.95
      },
      "tokens": {
@@ -19753,7 +19754,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.222,
+      "retrieval_s": 0.215,
       "generation_s": 13.238
      },
      "tokens": {
@@ -19834,7 +19835,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.181,
+      "retrieval_s": 0.096,
       "generation_s": 6.538
      },
      "tokens": {
@@ -19928,7 +19929,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.26,
+      "retrieval_s": 0.174,
       "generation_s": 2.022
      },
      "tokens": {
@@ -20009,7 +20010,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.169,
+      "retrieval_s": 0.088,
       "generation_s": 1.045
      },
      "tokens": {
@@ -20097,7 +20098,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.261,
+      "retrieval_s": 0.153,
       "generation_s": 6.808
      },
      "tokens": {
@@ -20185,7 +20186,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.357,
+      "retrieval_s": 0.274,
       "generation_s": 3.226
      },
      "tokens": {
@@ -20266,7 +20267,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.181,
+      "retrieval_s": 0.113,
       "generation_s": 1.623
      },
      "tokens": {
@@ -20354,7 +20355,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.22,
+      "retrieval_s": 0.16,
       "generation_s": 6.247
      },
      "tokens": {
@@ -20442,7 +20443,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.182,
+      "retrieval_s": 0.186,
       "generation_s": 1.338
      },
      "tokens": {
@@ -20530,7 +20531,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.218,
+      "retrieval_s": 0.173,
       "generation_s": 0.836
      },
      "tokens": {
@@ -20611,7 +20612,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.257,
+      "retrieval_s": 0.188,
       "generation_s": 1.773
      },
      "tokens": {
@@ -20699,7 +20700,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.337,
+      "retrieval_s": 0.25,
       "generation_s": 5.02
      },
      "tokens": {
@@ -20787,7 +20788,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.353,
+      "retrieval_s": 0.147,
       "generation_s": 7.795
      },
      "tokens": {
@@ -20875,7 +20876,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.23,
+      "retrieval_s": 0.207,
       "generation_s": 5.069
      },
      "tokens": {
@@ -20965,7 +20966,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.289,
+      "retrieval_s": 0.246,
       "generation_s": 5.825
      },
      "tokens": {
@@ -21053,7 +21054,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.281,
+      "retrieval_s": 0.185,
       "generation_s": 9.483
      },
      "tokens": {
@@ -21141,7 +21142,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.144,
+      "retrieval_s": 12.614,
       "generation_s": 4.675
      },
      "tokens": {
@@ -21229,7 +21230,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.09,
+      "retrieval_s": 0.195,
       "generation_s": 5.449
      },
      "tokens": {
@@ -21323,7 +21324,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.129,
+      "retrieval_s": 0.26,
       "generation_s": 5.518
      },
      "tokens": {
@@ -21411,7 +21412,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.126,
+      "retrieval_s": 0.183,
       "generation_s": 5.231
      },
      "tokens": {
@@ -21499,7 +21500,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.361,
+      "retrieval_s": 0.283,
       "generation_s": 14.003
      },
      "tokens": {
@@ -21580,7 +21581,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.105,
+      "retrieval_s": 0.171,
       "generation_s": 2.555
      },
      "tokens": {
@@ -21668,7 +21669,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.107,
+      "retrieval_s": 0.213,
       "generation_s": 5.493
      },
      "tokens": {
@@ -21749,7 +21750,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.357,
+      "retrieval_s": 0.272,
       "generation_s": 0.91
      },
      "tokens": {
@@ -21837,7 +21838,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.183,
+      "retrieval_s": 0.326,
       "generation_s": 1.24
      },
      "tokens": {
@@ -21917,7 +21918,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.134,
+      "retrieval_s": 0.188,
       "generation_s": 1.999
      },
      "tokens": {
@@ -21997,7 +21998,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.133,
+      "retrieval_s": 0.217,
       "generation_s": 4.922
      },
      "tokens": {
@@ -22077,7 +22078,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.34,
+      "retrieval_s": 0.32,
       "generation_s": 7.699
      },
      "tokens": {
@@ -22157,7 +22158,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.146,
+      "retrieval_s": 0.292,
       "generation_s": 7.147
      },
      "tokens": {
@@ -22237,7 +22238,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.152,
+      "retrieval_s": 0.235,
       "generation_s": 0.885
      },
      "tokens": {
@@ -22317,7 +22318,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.149,
+      "retrieval_s": 0.297,
       "generation_s": 1.545
      },
      "tokens": {
@@ -22397,7 +22398,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.149,
+      "retrieval_s": 0.277,
       "generation_s": 1.61
      },
      "tokens": {
@@ -22477,7 +22478,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.2,
+      "retrieval_s": 0.253,
       "generation_s": 1.8
      },
      "tokens": {
@@ -22557,7 +22558,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.156,
+      "retrieval_s": 0.366,
       "generation_s": 5.717
      },
      "tokens": {
@@ -22637,7 +22638,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.185,
+      "retrieval_s": 1.103,
       "generation_s": 5.026
      },
      "tokens": {
@@ -22717,7 +22718,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.207,
+      "retrieval_s": 0.124,
       "generation_s": 1.141
      },
      "tokens": {
@@ -22797,7 +22798,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.195,
+      "retrieval_s": 15.161,
       "generation_s": 0.669
      },
      "tokens": {
@@ -22877,7 +22878,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.149,
+      "retrieval_s": 2.492,
       "generation_s": 6.16
      },
      "tokens": {
@@ -22957,7 +22958,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.164,
+      "retrieval_s": 0.236,
       "generation_s": 0.805
      },
      "tokens": {
@@ -23037,7 +23038,7 @@
      "mode": "hybrid",
      "k": 5,
      "latency": {
-      "retrieval_s": 0.125,
+      "retrieval_s": 0.165,
       "generation_s": 2.063
      },
      "tokens": {

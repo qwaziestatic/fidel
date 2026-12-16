@@ -285,7 +285,7 @@ def render_comparison(cmp: dict[str, Any], base: int, new: int, default: int) ->
         f"Rule for making v{new} the default: no more false refusals and no fewer judge-correct "
         f"answers than v{base}. {verdict} **Default prompt: v{default}** "
         "(`DEFAULT_PROMPT_VERSION` in `src/fidel/answer.py`); every other section of this",
-        "report and the hand-grading sample use the default prompt's answers.",
+        "report and the hand-grading sample file use the default prompt's answers.",
         "",
     ]
     return lines
@@ -299,6 +299,22 @@ def _pct(r: dict[str, Any]) -> str:
         return "n/a"
     ci = r["ci95"]
     return f"{r['rate']:.1%} ({r['count']}/{r['n']}; 95% CI {ci[0]:.1%} to {ci[1]:.1%})"
+
+
+def _hand_grade_note(meta: dict[str, Any]) -> list[str]:
+    """What the report says about hand grades, from the grades found in the sample file."""
+    graded = meta.get("hand_grades", 0)
+    if not graded:
+        return [
+            "**No hand grades were made.** Every correctness and faithfulness figure in this",
+            "report is the judge model's (or the refusal rule's) and has not been checked",
+            "against a person. The 30-answer sample (`results/answers_sample.md`, blank grade",
+            "column) and `scripts/grade_agreement.py` are kept for a later check.",
+        ]
+    return [
+        f"{graded} answers in `results/answers_sample.md` have hand grades; their agreement",
+        "with the judge is in `results/grade_agreement.md` (`scripts/grade_agreement.py`).",
+    ]
 
 
 def render_markdown(
@@ -408,8 +424,7 @@ def render_markdown(
         + " / ".join(str(jdg["correctness_answerable"][g]) for g in GRADES)
         + " |",
         "",
-        "The judge is a model, not a person: its agreement with hand grades is measured on the",
-        "30-answer sample (`results/answers_sample.md`, `scripts/grade_agreement.py`).",
+        *_hand_grade_note(meta),
         "",
         *(comparison or []),
         "## Latency and tokens",
@@ -433,6 +448,14 @@ def render_markdown(
         "",
         "## Limits",
         "",
+        *(
+            [
+                "- Correctness and faithfulness are the LLM judge's grades (and the refusal",
+                "  rule's), not a person's: no hand grades were made.",
+            ]
+            if not meta.get("hand_grades")
+            else []
+        ),
         "- The answerable questions are LLM drafts accepted by one reviewer and not",
         "  independently audited (`data/evalset/README.md`).",
         "- The unanswerable questions were written by Claude (the AI assistant building Fidel),",

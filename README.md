@@ -55,7 +55,7 @@ Drafting needs `LLM_PROVIDER`, `LLM_MODEL` and `LLM_API_KEY` in `.env`. The set 
 uv run python -m fidel.answer "ዓባይ ወንዝ የት ይጀምራል?"   # one answer, with its sources
 uv run poe draft-unanswerable   # check the 15 questions with no answer in Wikipedia
 uv run poe eval-answers         # answer + judge the test questions -> results/answers.md
-uv run poe grade-agreement      # your grades in results/answers_sample.md vs the judge
+uv run poe grade-agreement      # hand grades in results/answers_sample.md vs the judge
 ```
 
 `fidel.answer` gives the model the top 5 hybrid-search passages and asks for an Amharic answer
@@ -66,6 +66,11 @@ Answers that contain letters outside Ethiopic script are flagged, not changed.
 `eval-answers` runs every answer prompt version (`PROMPTS` in `src/fidel/answer.py`) on the same
 questions and compares them in `results/answers.md`. A new version becomes the default only if
 it has no more false refusals and no fewer judge-correct answers.
+
+Answer quality in `results/answers.md` is graded by the LLM judge only: no hand grades were
+made, so the judge's grades have not been checked against a person. The 30-answer sample
+`results/answers_sample.md` (blank grade column) and `uv run poe grade-agreement` are kept for
+that check later.
 
 The free tier allows 15 requests a minute and 500 a day per model. The client paces its
 requests and caches every reply in `data/llm_cache/`. It counts requests per model and per day

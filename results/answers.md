@@ -1,6 +1,6 @@
 # Answer generation: evaluation
 
-Written by `scripts/eval_answers.py` on 2026-12-16 (commit d44831d-dirty).
+Written by `scripts/eval_answers.py` on 2026-12-16 (commit a2f5d07-dirty).
 Do not edit by hand.
 
 ## Setup
@@ -78,8 +78,10 @@ Wikipedia, wrong on an answerable one.
 | correct, answerable questions | 85.0% (96/113; 95% CI 77.2% to 90.4%) |
 | correct / partly correct / wrong, answerable | 96 / 0 / 17 |
 
-The judge is a model, not a person: its agreement with hand grades is measured on the
-30-answer sample (`results/answers_sample.md`, `scripts/grade_agreement.py`).
+**No hand grades were made.** Every correctness and faithfulness figure in this
+report is the judge model's (or the refusal rule's) and has not been checked
+against a person. The 30-answer sample (`results/answers_sample.md`, blank grade
+column) and `scripts/grade_agreement.py` are kept for a later check.
 
 ## Prompt v1 vs v2 (same 128 questions)
 
@@ -98,13 +100,13 @@ a 0/1 outcome per question; the difference is v2 minus v1, with a paired t-test 
 "better / worse" counts questions where v2 did better or worse than v1.
 
 Rule for making v2 the default: no more false refusals and no fewer judge-correct answers than v1. v2 stays off: it has fewer judge-correct answers than v1. **Default prompt: v1** (`DEFAULT_PROMPT_VERSION` in `src/fidel/answer.py`); every other section of this
-report and the hand-grading sample use the default prompt's answers.
+report and the hand-grading sample file use the default prompt's answers.
 
 ## Latency and tokens
 
 | | median | p95 |
 | --- | --- | --- |
-| retrieval, s (measured in this run) | 0.225 | 0.407 |
+| retrieval, s (measured in this run) | 0.17 | 0.944 |
 | generation, s (measured when the request was sent) | 1.373 | 10.258 |
 
 Generation latency is the API call alone (pacing waits excluded), recorded with the
@@ -118,6 +120,8 @@ cached reply. CPU retrieval latency includes the dense query encoding.
 
 ## Limits
 
+- Correctness and faithfulness are the LLM judge's grades (and the refusal
+  rule's), not a person's: no hand grades were made.
 - The answerable questions are LLM drafts accepted by one reviewer and not
   independently audited (`data/evalset/README.md`).
 - The unanswerable questions were written by Claude (the AI assistant building Fidel),

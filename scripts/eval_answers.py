@@ -244,6 +244,11 @@ def main() -> None:
         "sample_seed": args.sample_seed,
         "n_records": len(records),
     }
+    sample_path = args.out_dir / "answers_sample.md"
+    previous = (
+        R.parse_sample(sample_path.read_text(encoding="utf-8")) if sample_path.exists() else {}
+    )
+    meta["hand_grades"] = sum(bool(row["grade"].strip()) for row in previous.values())
     summary = R.summarize(records)
     summaries = {str(v): R.summarize(by_version[v]) for v in versions}
     comparison, comparison_md = None, None
@@ -283,10 +288,6 @@ def main() -> None:
         R.render_markdown(summary, meta, comparison_md), encoding="utf-8", newline="\n"
     )
 
-    sample_path = args.out_dir / "answers_sample.md"
-    previous = (
-        R.parse_sample(sample_path.read_text(encoding="utf-8")) if sample_path.exists() else {}
-    )
     by_id = {r["id"]: r for r in records}
     picked = [by_id[i] for i in R.pick_sample(list(by_id), args.sample_size, args.sample_seed)]
     text, dropped = R.render_sample(picked, meta, previous)
