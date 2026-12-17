@@ -1,0 +1,10 @@
+# Only pyproject.toml, uv.lock, README.md, src/ and the docker/*.py helpers go in.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!docker/fetch_model.py
+!docker/check_image.py
+**/__pycache__
+**/*.pyc

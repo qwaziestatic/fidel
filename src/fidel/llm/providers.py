@@ -14,7 +14,15 @@ from pathlib import Path
 from typing import Any
 
 from fidel import settings
-from fidel.llm.client import CACHE_DIR, LLMClient, LLMError, Reply, Transport
+from fidel.llm.client import (
+    CACHE_DIR,
+    USAGE_FILE,
+    LLMClient,
+    LLMError,
+    Reply,
+    Transport,
+    UsageLedger,
+)
 
 ROLES = ("answer", "judge")
 
@@ -87,6 +95,8 @@ def make_client(
 
     paced: wait 60 / LLM_REQUESTS_PER_MINUTE (+0.5 s margin) between requests and stop at
     LLM_REQUESTS_PER_DAY requests per model per quota day (free tier: 15 and 500).
+    With the default cache_dir, LLM_CACHE_DIR (if set) moves the reply cache; the usage count
+    stays in data/llm_cache/usage.json.
     """
     if role not in ROLES:
         raise ValueError(f"role must be one of {ROLES}, not {role!r}")
@@ -101,6 +111,10 @@ def make_client(
             "min_interval": 60 / settings.llm_requests_per_minute() + 0.5,
             "daily_limit": settings.llm_requests_per_day(),
         }
+    override = settings.llm_cache_dir()
+    if cache_dir == CACHE_DIR and override:
+        pacing["ledger"] = UsageLedger(CACHE_DIR / USAGE_FILE)
+        cache_dir = Path(override)
     return LLMClient(model, transport, cache_dir=cache_dir, **pacing)
 
 

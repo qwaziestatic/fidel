@@ -19,5 +19,39 @@ services:
       retries: 10
       start_period: 10s
 
+  api:
+    build:
+      context: .
+      additional_contexts:
+        # A local Hugging Face cache of the embedding model (the models--rasyosef--... folder)
+        # to copy instead of downloading 425 MB; the build checks its sha256 either way.
+        hf_model: ${HF_MODEL_DIR:-./docker/no-local-model}
+    image: fidel-api:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # LLM_*, JUDGE_MODEL, rate limits etc. from .env (optional: search works without it).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the compose network the database is "db" on its own port 5432.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fidel}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-fidel}
+    ports:
+      # Localhost only; Caddy will sit in front in production (Step 12).
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      # data/ is git-ignored and not in the image. The index is read-only; the LLM cache is
+      # writable (replies and the daily request counts are shared with the scripts).
+      - ./data/index:/app/data/index:ro
+      - ./data/llm_cache:/app/data/llm_cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=8).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
 volumes:
   pgdata:

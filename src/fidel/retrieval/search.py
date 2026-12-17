@@ -149,8 +149,8 @@ class DenseBackend:
         if row is None:
             raise LookupError(f"no chunks embedded with {model} at dim {dim}")
         self.conn, self.dim = conn, dim
-        self.model_id, revision, max_seq_length = row
-        self.model = load_model(model, revision, max_seq_length, device)
+        self.model_id, self.revision, max_seq_length = row
+        self.model = load_model(model, self.revision, max_seq_length, device)
 
     def __call__(self, query: str, n: int) -> Ranked:
         from fidel.retrieval.dense import encode_texts

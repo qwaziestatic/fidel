@@ -221,6 +221,24 @@ def test_roles_pick_their_own_model(tmp_path, monkeypatch):
         providers.make_client("grader", cache_dir=tmp_path)
 
 
+def test_llm_cache_dir_moves_replies_not_the_usage_count(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_MODEL", "writer-1")
+    monkeypatch.setenv("LLM_API_KEY", SECRET)
+    monkeypatch.setattr(providers, "gemini_transport", lambda key: FakeTransport([]))
+    shared = tmp_path / "llm_cache"
+    monkeypatch.setattr(providers, "CACHE_DIR", shared)
+    monkeypatch.delenv("LLM_CACHE_DIR", raising=False)
+    plain = providers.make_client("answer", cache_dir=shared)
+    assert plain.cache_dir == shared and plain.ledger.path == shared / "usage.json"
+    monkeypatch.setenv("LLM_CACHE_DIR", str(tmp_path / "fresh"))
+    moved = providers.make_client("answer", cache_dir=shared)
+    assert moved.cache_dir == tmp_path / "fresh"
+    assert moved.ledger.path == shared / "usage.json"
+    explicit = providers.make_client("answer", cache_dir=tmp_path / "mine")
+    assert explicit.cache_dir == tmp_path / "mine"
+
+
 def test_usage_and_latency_cached(tmp_path):
     usage = {"prompt_tokens": 10, "output_tokens": 3, "total_tokens": 13}
     c, _ = make(FakeTransport([Reply("hi", usage)]), tmp_path)

@@ -78,6 +78,75 @@ requests and caches every reply in `data/llm_cache/`. It counts requests per mod
 day resumes from the cache. `eval-answers` prints the requests it needs before sending any
 (`--plan` prints only that).
 
+## API and web page
+
+```sh
+docker compose up -d --build      # database + API on http://127.0.0.1:8000
+uv run python -m fidel.api         # or the API alone, outside Docker
+```
+
+- `/` is a small web page: an Amharic question box, the answer with clickable citations, the
+  cited sources first and the other searched passages under them.
+- `GET /health` checks the database, the BM25 index and the embedding model. It never calls
+  the LLM.
+- `GET /search?q=&k=&mode=` returns ranked chunks with their source URLs.
+- `POST /ask {"question": "..."}` returns:
+  - the answer and its kind (answer / refusal / refusal + answer);
+  - the valid citations;
+  - `foreign_chars`;
+  - all 5 passages searched.
+- OpenAPI docs are at `/docs`.
+
+**When the LLM can't answer.** If the LLM is out of quota, slower than `LLM_TIMEOUT_S` (20 s)
+or fails, `/ask` still returns the passages with an Amharic notice (`status: "unavailable"`).
+Errors are always JSON, never a bare 500.
+
+**Limits.**
+- `/ask` is rate-limited per client IP (`ASK_RATE_PER_MINUTE`, `ASK_RATE_PER_HOUR`).
+- Questions are limited to 300 characters.
+- A repeated question (same text after NFC and whitespace cleanup) is answered from memory,
+  with no search and no LLM call.
+- `X-Forwarded-For` is read only when the request comes from an address in
+  `TRUSTED_PROXIES` (for Caddy in front, later).
+
+**Logs.** One JSON object per line, with the request id, latency per stage and token counts.
+Questions, client addresses and keys are never logged.
+
+**Docker image.**
+- It installs CPU-only PyTorch: `uv.lock` resolves torch from the PyTorch CPU index, and the
+  build fails if a CUDA build of torch is installed.
+- It runs as a non-root user.
+- The model weights are downloaded **at build time**, at the revision the database's
+  embeddings were made with (`EMBED_REVISION` build argument). The container runs with
+  `HF_HUB_OFFLINE=1`, so a revision mismatch fails at startup instead of silently loading other
+  weights.
+  - The weights come from Hugging Face, or from a local Hugging Face cache of the model when
+    `HF_MODEL_DIR` points to one: a 425 MB download is slow on some connections. Either way
+    the build checks the weights' SHA-256 against the Hub's record for that revision and
+    loads the model offline before the image is finished.
+  - Trade-off: the image is about 0.4 GB larger and a model change means a rebuild.
+  - In return, a start needs no network or Hugging Face download, a restart is as fast as
+    loading from disk, and the image built in CI is exactly what runs on the VM.
+- `data/` is git-ignored and not in the image. Compose mounts `data/index` read-only and
+  `data/llm_cache` read-write: LLM replies and the daily request counts are shared with the
+  scripts. On a Linux host the API runs as uid 10001, so that user must be able to write
+  `data/llm_cache`.
+
+**Image build in CI.** `.github/workflows/docker.yml` builds the API image when `Dockerfile`,
+`.dockerignore`, `pyproject.toml`, `uv.lock` or `docker/` change on `main`, or on demand
+(Actions → "Docker image" → Run workflow). It downloads the model from the Hub with the SHA-256
+check, runs `docker/check_image.py` in the container with no network and no database
+(non-root user, CPU-only torch, offline model load and encode, the API imports), and writes the
+image size and torch version to the run summary. It does not push the image anywhere yet.
+
+**Latency and memory.** `uv run python scripts/measure_api.py` starts the API as a local process
+(`python -m fidel.api`, Postgres must be up), sends `/search` and `/ask` for 20 dev questions,
+restarts the process for a disk-cache pass, and records the memory of the process tree. LLM
+replies go to a new, empty cache directory (`LLM_CACHE_DIR`), so the first `/ask` pass calls
+the LLM about 20 times; the daily count stays in `data/llm_cache/usage.json`. Results are in
+`results/api_latency.md`. `--target docker` measures a running `docker compose up` instead,
+with `docker stats` for memory.
+
 ## Evaluation gate (CI)
 
 Every pull request runs `uv run poe eval-gate`, which:

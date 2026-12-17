@@ -1,0 +1,213 @@
+{
+ "meta": {
+  "created": "2026-12-17",
+  "commit": "a92a048-dirty",
+  "target": "local",
+  "server": "`python -m fidel.api` (local process, this repo's venv)",
+  "machine": "Windows 11, 4 cores / 8 threads, 16 GiB RAM",
+  "memory_source": "resident set size of the server's process tree, psutil",
+  "n_questions": 20,
+  "seed": 20261218,
+  "question_ids": [
+   "draft-47508-2",
+   "draft-11053-4",
+   "draft-3813-0",
+   "draft-53973-0",
+   "draft-11578-0",
+   "draft-38471-1",
+   "draft-49168-6",
+   "draft-43447-0",
+   "draft-35205-3",
+   "draft-44662-0",
+   "draft-12268-0",
+   "draft-16449-0",
+   "draft-2840-0",
+   "draft-35216-0",
+   "draft-2923-0",
+   "draft-14745-0",
+   "draft-53628-0",
+   "draft-55727-2",
+   "draft-48381-0",
+   "draft-16642-0"
+  ],
+  "k": 5,
+  "gap_s": 5.0,
+  "rate_limits": "off for the run",
+  "llm_reply_cache": "new, empty directory",
+  "llm_model": "gemini-3.5-flash-lite",
+  "llm_requests_first_pass": 20
+ },
+ "labels": {
+  "search": [
+   "GET /search",
+   "hybrid, k = 10"
+  ],
+  "ask_first": [
+   "POST /ask",
+   "first time (retrieval + LLM)"
+  ],
+  "ask_repeat": [
+   "POST /ask",
+   "repeated (question cache)"
+  ],
+  "ask_disk": [
+   "POST /ask",
+   "after restart (retrieval + LLM disk cache)"
+  ]
+ },
+ "runs": {
+  "search": {
+   "client": {
+    "n": 20,
+    "median_ms": 125.3,
+    "p95_ms": 601.1,
+    "max_ms": 643.1
+   },
+   "server_retrieve": {
+    "n": 20,
+    "median_ms": 121.8,
+    "p95_ms": 592.7,
+    "max_ms": 614.1
+   }
+  },
+  "ask_first": {
+   "client": {
+    "n": 20,
+    "median_ms": 3977.1,
+    "p95_ms": 10792.7,
+    "max_ms": 12098.3
+   },
+   "server_total": {
+    "n": 20,
+    "median_ms": 3957.1,
+    "p95_ms": 10768.4,
+    "max_ms": 12086.6
+   },
+   "server_retrieve": {
+    "n": 20,
+    "median_ms": 113.5,
+    "p95_ms": 447.7,
+    "max_ms": 532.2
+   },
+   "server_generate": {
+    "n": 20,
+    "median_ms": 3799.8,
+    "p95_ms": 10630.2,
+    "max_ms": 11692.0
+   },
+   "http_status": {
+    "200": 20
+   },
+   "kinds": {
+    "answer": 20
+   },
+   "unavailable_reasons": {},
+   "question_cache_hits": 0,
+   "llm_disk_cache_hits": 0,
+   "models": {
+    "gemini-3.5-flash-lite": 20
+   }
+  },
+  "ask_repeat": {
+   "client": {
+    "n": 20,
+    "median_ms": 16.8,
+    "p95_ms": 30.2,
+    "max_ms": 30.9
+   },
+   "server_total": {
+    "n": 20,
+    "median_ms": 0.1,
+    "p95_ms": 0.1,
+    "max_ms": 0.1
+   },
+   "server_retrieve": {
+    "n": 20,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "max_ms": 0.0
+   },
+   "server_generate": {
+    "n": 20,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "max_ms": 0.0
+   },
+   "http_status": {
+    "200": 20
+   },
+   "kinds": {
+    "answer": 20
+   },
+   "unavailable_reasons": {},
+   "question_cache_hits": 20,
+   "llm_disk_cache_hits": 0,
+   "models": {
+    "gemini-3.5-flash-lite": 20
+   }
+  },
+  "ask_disk": {
+   "client": {
+    "n": 20,
+    "median_ms": 71.3,
+    "p95_ms": 97.9,
+    "max_ms": 115.5
+   },
+   "server_total": {
+    "n": 20,
+    "median_ms": 67.2,
+    "p95_ms": 87.3,
+    "max_ms": 91.7
+   },
+   "server_retrieve": {
+    "n": 20,
+    "median_ms": 65.3,
+    "p95_ms": 82.5,
+    "max_ms": 89.7
+   },
+   "server_generate": {
+    "n": 20,
+    "median_ms": 1.9,
+    "p95_ms": 3.4,
+    "max_ms": 4.9
+   },
+   "http_status": {
+    "200": 20
+   },
+   "kinds": {
+    "answer": 20
+   },
+   "unavailable_reasons": {},
+   "question_cache_hits": 0,
+   "llm_disk_cache_hits": 20,
+   "models": {
+    "gemini-3.5-flash-lite": 20
+   }
+  }
+ },
+ "memory": {
+  "idle after startup": {
+   "rss_bytes": 1077936128,
+   "processes": 2,
+   "largest_rss_bytes": 1072521216,
+   "memory": "1.00 GiB RSS (2 processes)",
+   "share": "6.4% of RAM"
+  },
+  "after /search and /ask": {
+   "rss_bytes": 1088860160,
+   "processes": 2,
+   "largest_rss_bytes": 1083494400,
+   "memory": "1.01 GiB RSS (2 processes)",
+   "share": "6.4% of RAM"
+  },
+  "after restart and /ask": {
+   "rss_bytes": 1081212928,
+   "processes": 2,
+   "largest_rss_bytes": 1075863552,
+   "memory": "1.01 GiB RSS (2 processes)",
+   "share": "6.4% of RAM"
+  }
+ },
+ "start_to_healthy_s": 24.321674900013022,
+ "restart_to_healthy_s": 52.493926299968734
+}

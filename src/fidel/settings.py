@@ -66,6 +66,12 @@ def llm_requests_per_day() -> int:
     return int(os.environ.get("LLM_REQUESTS_PER_DAY", 500))
 
 
+def llm_cache_dir() -> str | None:
+    """LLM_CACHE_DIR: where cached LLM replies go, if not data/llm_cache. The daily usage count
+    stays in data/llm_cache/usage.json either way, so the quota is counted in one place."""
+    return os.environ.get("LLM_CACHE_DIR") or None
+
+
 def llm_api_key() -> str:
     """LLM_API_KEY from .env. Never print or log the returned value."""
     key = os.environ.get("LLM_API_KEY", "")

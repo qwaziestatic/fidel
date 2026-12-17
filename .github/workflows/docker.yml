@@ -1,0 +1,67 @@
+name: Docker image
+
+# Builds the API image and checks it: CPU-only torch, the pinned model downloaded from the Hub
+# with its sha256 checked (docker/fetch_model.py), and an offline self-check of the container
+# with no network and no database (docker/check_image.py). Nothing is pushed: publishing to
+# a registry comes with the deploy runbook (Step 12).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - docker/**
+      - .github/workflows/docker.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image (model from the Hugging Face Hub)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # The empty folder means "no local model cache": fetch_model.py downloads it.
+          build-contexts: hf_model=docker/no-local-model
+          tags: fidel-api:ci
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Self-check, offline (no network, no database)
+        run: docker run --rm --network none fidel-api:ci python /app/docker/check_image.py | tee check.txt
+
+      - name: Report image size and versions
+        run: |
+          size=$(docker image inspect fidel-api:ci --format '{{.Size}}')
+          torch=$(docker run --rm --network none fidel-api:ci python -c "import torch; print(torch.__version__)")
+          model=$(docker image inspect fidel-api:ci --format '{{index .Config.Labels "fidel.embed_model"}}@{{index .Config.Labels "fidel.embed_revision"}}')
+          {
+            echo "## API image"
+            echo ""
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| image size | $(awk -v b="$size" 'BEGIN { printf "%.2f GB (%d bytes)", b / 1e9, b }') |"
+            echo "| torch | $torch |"
+            echo "| embedding model | $model |"
+            echo ""
+            echo "Offline self-check:"
+            echo ""
+            echo '```'
+            cat check.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          docker history fidel-api:ci --format '{{.Size}}\t{{.CreatedBy}}' | head -20

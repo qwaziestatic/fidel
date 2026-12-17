@@ -26,6 +26,7 @@ import importlib
 import json
 import random
 import re
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -249,6 +250,8 @@ class LLMClient:
         self.ledger = ledger
         self._clock = clock
         self._last_sent: float | None = None
+        # Pacing and the usage file are shared by threads (the API answers in worker threads).
+        self._lock = threading.Lock()
         self.calls = 0  # API requests sent (cache hits excluded; each retry counts)
         self.cache_hits = 0
 
@@ -338,24 +341,28 @@ class LLMClient:
             raise LLMError(f"model did not return JSON: {text[:200]!r}") from exc
 
     def _wait_for_slot(self) -> None:
-        """Pacing and the daily budget, checked before every request sent (retries too)."""
-        if self.daily_limit is not None:
-            used = self.ledger.used(self.model)
-            if used >= self.daily_limit:
-                raise QuotaExhausted(self.model, used, self.daily_limit, self.ledger.resets_at())
-        if self.min_interval > 0 and self._last_sent is not None:
-            wait = self.min_interval - (self._clock() - self._last_sent)
-            if wait > 0:
-                self._sleep(wait)
+        """Pacing and the daily budget, checked before every request sent (retries too). Takes
+        a slot: counts the request and marks its send time, under a lock."""
+        with self._lock:
+            if self.daily_limit is not None:
+                used = self.ledger.used(self.model)
+                if used >= self.daily_limit:
+                    raise QuotaExhausted(
+                        self.model, used, self.daily_limit, self.ledger.resets_at()
+                    )
+            if self.min_interval > 0 and self._last_sent is not None:
+                wait = self.min_interval - (self._clock() - self._last_sent)
+                if wait > 0:
+                    self._sleep(wait)
+            self.calls += 1
+            self.ledger.add(self.model)
+            self._last_sent = self._clock()
 
     def _call(self, prompt: str, config: dict[str, Any]) -> tuple[Reply, float]:
         attempt = 0
         while True:
             self._wait_for_slot()
             try:
-                self.calls += 1
-                self.ledger.add(self.model)
-                self._last_sent = self._clock()
                 started = time.perf_counter()
                 out = self._transport(self.model, prompt, config)
                 latency = time.perf_counter() - started
@@ -366,7 +373,8 @@ class LLMClient:
                 code = _error_code(exc)
                 if is_daily_quota_error(exc):
                     limit = self.daily_limit or self.ledger.used(self.model)
-                    self.ledger.mark_exhausted(self.model, limit)
+                    with self._lock:
+                        self.ledger.mark_exhausted(self.model, limit)
                     raise QuotaExhausted(
                         self.model, self.ledger.used(self.model), limit, self.ledger.resets_at()
                     ) from None
