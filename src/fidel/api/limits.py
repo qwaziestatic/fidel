@@ -32,12 +32,17 @@ Network = ipaddress.IPv4Network | ipaddress.IPv6Network
 BOT_KEY_HEADER = "X-Bot-Api-Key"
 
 
-def bot_key_matches(supplied: str | None, expected: str | None) -> bool:
-    """Whether the request's bot key is BOT_API_KEY, compared in constant time
+def key_matches(supplied: str | None, expected: str | None) -> bool:
+    """Whether a supplied key equals the configured one, compared in constant time
     (hmac.compare_digest). False when either is missing."""
     if not supplied or not expected:
         return False
     return hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
+
+
+def bot_key_matches(supplied: str | None, expected: str | None) -> bool:
+    """Whether the request's bot key is BOT_API_KEY (see key_matches)."""
+    return key_matches(supplied, expected)
 
 
 def parse_networks(spec: str | Iterable[str]) -> list[Network]:

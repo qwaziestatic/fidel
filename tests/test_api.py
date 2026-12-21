@@ -308,7 +308,7 @@ def test_logs_are_json_without_question_or_key(tmp_path, capsys, monkeypatch):
             app.post("/ask", json={"question": "ዓባይ ወንዝ የት ይነሳል?"})
         lines = [json.loads(x) for x in capsys.readouterr().err.splitlines() if x.startswith("{")]
     finally:
-        for name in ("fidel", "uvicorn.error"):
+        for name in ("fidel", "uvicorn.error", "mcp"):
             logging.getLogger(name).handlers = []
             logging.getLogger(name).propagate = True
     ask = next(x for x in lines if x["event"] == "ask")

@@ -30,7 +30,8 @@ class JsonFormatter(logging.Formatter):
 def setup_logging(level: int = logging.INFO) -> None:
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(JsonFormatter())
-    for name in ("fidel", "uvicorn.error"):
+    # "mcp": the MCP SDK behind /mcp (rejected tool arguments are logged by field name only).
+    for name in ("fidel", "uvicorn.error", "mcp"):
         logger = logging.getLogger(name)
         logger.handlers = [handler]
         logger.setLevel(level)

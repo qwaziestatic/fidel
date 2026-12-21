@@ -190,6 +190,30 @@ model. `docker compose up` starts it after the API is healthy. CI builds it and 
 `docker/check_bot_image.py` offline. Webhook mode for production is set with
 `TELEGRAM_WEBHOOK_URL` (Step 12).
 
+## MCP server
+
+```sh
+uv run python -m fidel.mcp                     # stdio, for Claude Desktop (the API must be running)
+uv run poe mcp-smoke --transport stdio         # list the tools and call each once
+uv run poe mcp-smoke --transport http          # the same over /mcp, with MCP_API_KEY from .env
+```
+
+Two read-only tools for AI assistants:
+- `search_amharic(query, k, mode)` returns numbered Amharic Wikipedia passages with URLs and
+  costs no LLM call.
+- `ask_amharic(question)` returns Fidel's cited answer and uses one request from the daily
+  LLM budget.
+
+The tools are written once (`src/fidel/mcp/tools.py`) and served two ways:
+- **stdio** is a thin HTTP client of the API: no torch, starts in about 1.3 s.
+- **Streamable HTTP** at `/mcp` inside the API needs `Authorization: Bearer <MCP_API_KEY>`. It
+  is mounted only when the key is set. It accepts only the hosts in `MCP_ALLOWED_HOSTS` and is
+  limited per key.
+
+`/ask` and `ask_amharic` share one code path (`src/fidel/api/engine.py`): the cache, the LLM
+timeout fallback and the logs. Setup, including the Claude Desktop config, is in
+[docs/mcp.md](docs/mcp.md). Output from the running API is in `results/mcp_smoke_*.md`.
+
 ## Evaluation gate (CI)
 
 Every pull request runs `uv run poe eval-gate`, which:

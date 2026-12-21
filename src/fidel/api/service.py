@@ -20,6 +20,15 @@ log = logging.getLogger("fidel.api")
 Check = Callable[[], str]  # returns a short detail; raises when the component is not usable
 
 
+DEFAULT_MCP_HOSTS = ("127.0.0.1:*", "localhost:*", "[::1]:*")
+
+
+def _hosts(spec: str) -> list[str]:
+    """MCP_ALLOWED_HOSTS ('a.example.com, 127.0.0.1:*'); empty: local addresses only."""
+    hosts = [h.strip() for h in spec.split(",") if h.strip()]
+    return hosts or list(DEFAULT_MCP_HOSTS)
+
+
 def _env_int(name: str, default: int) -> int:
     value = os.environ.get(name, "").strip()
     return int(value) if value else default
@@ -41,6 +50,12 @@ class ApiConfig:
     # BOT_API_KEY: requests that carry it (X-Bot-Api-Key) skip the per-IP limit; the bot
     # limits each Telegram user itself. None: no request skips the limit. Kept out of repr.
     bot_api_key: str | None = field(default=None, repr=False)
+    # MCP_API_KEY: the Bearer key for /mcp. None (unset or the placeholder): /mcp not mounted.
+    mcp_api_key: str | None = field(default=None, repr=False)
+    # MCP_ALLOWED_HOSTS: Host header values /mcp accepts (DNS-rebinding protection); ":*"
+    # allows any port. Step 12 adds the public host name.
+    mcp_allowed_hosts: list[str] = field(default_factory=lambda: list(DEFAULT_MCP_HOSTS))
+    mcp_search_per_minute: int = 30  # search_amharic per MCP key (no LLM cost)
 
     @classmethod
     def from_env(cls) -> ApiConfig:
@@ -55,6 +70,9 @@ class ApiConfig:
             trusted_proxies=parse_networks(os.environ.get("TRUSTED_PROXIES", "")),
             cache_size=_env_int("ASK_CACHE_SIZE", 512),
             bot_api_key=optional_secret("BOT_API_KEY"),
+            mcp_api_key=optional_secret("MCP_API_KEY"),
+            mcp_allowed_hosts=_hosts(os.environ.get("MCP_ALLOWED_HOSTS", "")),
+            mcp_search_per_minute=_env_int("MCP_SEARCH_PER_MINUTE", 30),
         )
 
 

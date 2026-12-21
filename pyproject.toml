@@ -12,6 +12,7 @@ dependencies = [
     "fastapi>=0.115",
     "google-genai>=1.0",
     "httpx>=0.27",
+    "mcp==2.4.0",
     "mwparserfromhell>=0.6",
     "numpy>=1.26",
     "pgvector>=0.3",
@@ -106,6 +107,14 @@ cmd = "python -m fidel.api"
 [tool.poe.tasks.bot]
 help = "Run the Telegram bot with long polling (needs the API running); --check tests settings"
 cmd = "python -m fidel.bot"
+
+[tool.poe.tasks.mcp]
+help = "Run the MCP server over stdio (a client of the running API; for Claude Desktop)"
+cmd = "python -m fidel.mcp"
+
+[tool.poe.tasks.mcp-smoke]
+help = "List the MCP tools and call each once against the running API (--transport stdio|http)"
+cmd = "python scripts/mcp_smoke.py"
 
 [tool.poe.tasks.draft-questions]
 help = "Sample 150 Wikipedia chunks and draft one Amharic question each with the LLM (cached)"
