@@ -7,6 +7,10 @@ sending its own X-Forwarded-For, because that header is ignored unless a trusted
 
 Rate limit: sliding windows per IP (in memory; one process, so no shared store is needed).
 
+Bot key: the Telegram bot sends BOT_API_KEY in the X-Bot-Api-Key header; a request with the
+right key skips the per-IP limit (every bot user would otherwise share the bot's one address),
+because the bot limits each Telegram user itself. The key is compared in constant time.
+
 Question cache: answers keyed on the question after NFC and whitespace cleanup (plus k, mode
 and prompt version), so a repeated question skips retrieval and the LLM. It sits on top of the
 LLM client's disk cache, which still catches a repeat after a restart.
@@ -14,6 +18,7 @@ LLM client's disk cache, which still catches a repeat after a restart.
 
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import threading
 import time
@@ -23,6 +28,16 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 Network = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+BOT_KEY_HEADER = "X-Bot-Api-Key"
+
+
+def bot_key_matches(supplied: str | None, expected: str | None) -> bool:
+    """Whether the request's bot key is BOT_API_KEY, compared in constant time
+    (hmac.compare_digest). False when either is missing."""
+    if not supplied or not expected:
+        return False
+    return hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
 
 
 def parse_networks(spec: str | Iterable[str]) -> list[Network]:

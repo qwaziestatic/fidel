@@ -1,4 +1,5 @@
-# Only pyproject.toml, uv.lock, README.md, src/ and the docker/*.py helpers go in.
+# Only pyproject.toml, uv.lock, README.md, src/ and the docker/*.py helpers go in
+# (both images: Dockerfile and docker/bot.Dockerfile).
 *
 !pyproject.toml
 !uv.lock
@@ -6,5 +7,6 @@
 !src/
 !docker/fetch_model.py
 !docker/check_image.py
+!docker/check_bot_image.py
 **/__pycache__
 **/*.pyc

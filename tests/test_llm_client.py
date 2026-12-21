@@ -304,6 +304,7 @@ def test_daily_budget_stops_before_sending(tmp_path):
     assert other.used("m-1") == 2 and other.used("m-2") == 0
     tomorrow = UsageLedger(tmp_path / "usage.json", now=fixed_now("2026-12-17T09:00:00+00:00"))
     assert tomorrow.used("m-1") == 0
+    assert other.today_counts() == {"m-1": 2} and tomorrow.today_counts() == {}
 
 
 def test_server_daily_quota_error_stops_without_retry(tmp_path):

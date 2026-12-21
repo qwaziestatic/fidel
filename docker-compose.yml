@@ -53,5 +53,25 @@ services:
       retries: 3
       start_period: 120s
 
+  bot:
+    build:
+      context: .
+      dockerfile: docker/bot.Dockerfile
+    image: fidel-bot:local
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    # TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_ID, BOT_API_KEY and FEEDBACK_SALT come from .env only.
+    env_file:
+      - path: .env
+        required: true
+    environment:
+      FIDEL_API_URL: http://api:8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-fidel}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-fidel}
+    # Long polling needs no port. /stats reads the API's LLM usage ledger, read-only.
+    volumes:
+      - ./data/llm_cache:/app/data/llm_cache:ro
+
 volumes:
   pgdata:

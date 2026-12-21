@@ -2,8 +2,9 @@ name: Docker image
 
 # Builds the API image and checks it: CPU-only torch, the pinned model downloaded from the Hub
 # with its sha256 checked (docker/fetch_model.py), and an offline self-check of the container
-# with no network and no database (docker/check_image.py). Nothing is pushed: publishing to
-# a registry comes with the deploy runbook (Step 12).
+# with no network and no database (docker/check_image.py). Also builds the Telegram bot image
+# (no torch) and runs its offline self-check (docker/check_bot_image.py). Nothing is pushed:
+# publishing to a registry comes with the deploy runbook (Step 12).
 
 on:
   workflow_dispatch:
@@ -42,6 +43,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Self-check, offline (no network, no database)
+        shell: bash  # bash -eo pipefail: a failing check fails the step despite the tee
         run: docker run --rm --network none fidel-api:ci python /app/docker/check_image.py | tee check.txt
 
       - name: Report image size and versions
@@ -65,3 +67,39 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           docker history fidel-api:ci --format '{{.Size}}\t{{.CreatedBy}}' | head -20
+
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the bot image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/bot.Dockerfile
+          tags: fidel-bot:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=bot
+          cache-to: type=gha,mode=max,scope=bot
+
+      - name: Self-check, offline (no network, no database, no settings)
+        shell: bash  # bash -eo pipefail: a failing check fails the step despite the tee
+        run: docker run --rm --network none fidel-bot:ci python /app/docker/check_bot_image.py | tee check.txt
+
+      - name: Report image size
+        run: |
+          size=$(docker image inspect fidel-bot:ci --format '{{.Size}}')
+          {
+            echo "## Bot image"
+            echo ""
+            echo "image size: $(awk -v b="$size" 'BEGIN { printf "%.0f MB (%d bytes)", b / 1e6, b }')"
+            echo ""
+            echo '```'
+            cat check.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

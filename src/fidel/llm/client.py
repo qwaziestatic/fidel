@@ -147,6 +147,10 @@ class UsageLedger:
     def used(self, model: str) -> int:
         return self._load().get(self.today(), {}).get(model, 0)
 
+    def today_counts(self) -> dict[str, int]:
+        """Requests sent today per model (read only; the bot's /stats shows them)."""
+        return dict(self._load().get(self.today(), {}))
+
     def add(self, model: str, n: int = 1) -> None:
         data = self._load()
         day = data.setdefault(self.today(), {})

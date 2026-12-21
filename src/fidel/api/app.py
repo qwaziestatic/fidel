@@ -9,8 +9,9 @@
   notice (status "unavailable"); the API never answers with a bare 500.
 - GET /: the web page.
 
-The index and model load once at startup. /ask is rate-limited per client IP, and repeated
-questions are served from an in-memory cache (fidel.api.limits).
+The index and model load once at startup. /ask is rate-limited per client IP, except for the
+Telegram bot, which sends BOT_API_KEY and limits each Telegram user itself; repeated questions
+are served from an in-memory cache (fidel.api.limits).
 """
 
 from __future__ import annotations
@@ -31,7 +32,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
 from fidel.answer import answer_from
-from fidel.api.limits import QuestionCache, RateLimiter, client_ip, normalize_question
+from fidel.api.limits import (
+    BOT_KEY_HEADER,
+    QuestionCache,
+    RateLimiter,
+    bot_key_matches,
+    client_ip,
+    normalize_question,
+)
 from fidel.api.schemas import (
     MAX_QUESTION_CHARS,
     AskRequest,
@@ -54,6 +62,7 @@ TOO_LONG = f"ጥያቄው ከ{MAX_QUESTION_CHARS} ፊደላት መብለጥ የ�
 EMPTY = "እባክዎ ጥያቄ ይጻፉ።"
 SEARCH_FAILED = "ፍለጋው አሁን አልሠራም። እባክዎ ቆይተው እንደገና ይሞክሩ።"
 INTERNAL = "ያልተጠበቀ ስህተት ተፈጥሯል። እባክዎ ቆይተው እንደገና ይሞክሩ።"
+BAD_BOT_KEY = "የቦቱ ቁልፍ ትክክል አይደለም።"
 _REQUEST_ID_RE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
@@ -193,6 +202,18 @@ def create_app(
     async def ask(body: AskRequest, request: Request):
         rid = request.state.request_id
         started = time.perf_counter()
+        bot_key = request.headers.get(BOT_KEY_HEADER)
+        via = "web"
+        if bot_key is not None:
+            # A wrong key is refused outright, so a misconfigured bot fails loudly instead of
+            # all its users sharing one IP's limit. The key itself is never logged.
+            if not bot_key_matches(bot_key, cfg.bot_api_key):
+                log.warning("bad_bot_key", extra={"fields": {"request_id": rid}})
+                return JSONResponse(
+                    {"error": "invalid_bot_key", "message": BAD_BOT_KEY, "request_id": rid},
+                    status_code=401,
+                )
+            via = "bot"
         question = normalize_question(body.question)
         if not question:
             return JSONResponse(
@@ -204,7 +225,7 @@ def create_app(
             request.headers.get("x-forwarded-for"),
             cfg.trusted_proxies,
         )
-        wait = app.state.limiter.hit(ip)
+        wait = 0.0 if via == "bot" else app.state.limiter.hit(ip)
         if wait > 0:
             seconds = max(1, round(wait + 0.5))
             return JSONResponse(
@@ -229,7 +250,7 @@ def create_app(
                     "latency_ms": {"retrieve": 0.0, "generate": 0.0, "total": total},
                 }
             )
-            _log_ask(rid, out, cache="hit")
+            _log_ask(rid, out, cache="hit", via=via)
             return out
 
         try:
@@ -322,7 +343,7 @@ def create_app(
                 tokens=ans.tokens,
             )
             app.state.cache.put(key, out)
-        _log_ask(rid, out, cache="miss", question_chars=len(question))
+        _log_ask(rid, out, cache="miss", via=via, question_chars=len(question))
         return out
 
     return app

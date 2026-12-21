@@ -147,6 +147,49 @@ the LLM about 20 times; the daily count stays in `data/llm_cache/usage.json`. Re
 `results/api_latency.md`. `--target docker` measures a running `docker compose up` instead,
 with `docker stats` for memory.
 
+## Telegram bot
+
+```sh
+uv run python -m fidel.bot --check   # names any missing setting; checks the API and database
+uv run poe bot                       # long polling (the API must be running: uv run poe api)
+```
+
+The bot is a separate process that asks the API over HTTP (`POST /ask`). It never imports the
+retrieval code. It needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_ID`, `BOT_API_KEY` and
+`FEEDBACK_SALT` in `.env` (see `.env.example`), and `uv run poe migrate` for its two tables.
+
+- Any text message in a private chat is a question. The bot shows "typing…" while it waits,
+  then replies with the answer and numbered source links matching the `[n]` citations. Replies
+  are Telegram HTML with all text escaped, split at 4096 characters without breaking a tag.
+- When `/ask` returns `unavailable`, the bot shows the Amharic notice and the searched
+  passages.
+- 👍/👎 buttons sit under each answer: one vote per user and answer, and pressing again changes
+  it.
+- `/stats` works for `TELEGRAM_ADMIN_ID` only. It shows today's LLM requests used and left,
+  read from `data/llm_cache/usage.json`, plus question and vote counts. "Today" is the LLM
+  quota day, midnight to midnight Pacific time.
+
+**Limits.**
+- The bot sends `BOT_API_KEY` in the `X-Bot-Api-Key` header. The API compares it in constant
+  time and skips its per-IP limit for the bot; a wrong key gets 401.
+- The bot limits each Telegram user to 5 questions a minute and 60 an hour
+  (`BOT_RATE_PER_MINUTE`, `BOT_RATE_PER_HOUR`) and answers with a polite Amharic notice.
+
+**Privacy.** `bot_questions` and `feedback` never hold a Telegram user id, username or phone
+number. Users are stored as HMAC-SHA256(user id, `FEEDBACK_SALT`), and `/start` says so in one
+Amharic line.
+
+**Logs.** JSON lines, with no question text. The httpx, httpcore and telegram loggers are set
+to WARNING. Every line, including full tracebacks, goes through a redactor that removes the bot
+token (python-telegram-bot puts it in every API URL), `BOT_API_KEY` and `FEEDBACK_SALT`.
+`tests/test_bot_logs.py` proves it with a rejected token, a network error and a failing
+handler.
+
+**Docker.** `docker/bot.Dockerfile` installs only the `bot` dependency group: no torch, no
+model. `docker compose up` starts it after the API is healthy. CI builds it and runs
+`docker/check_bot_image.py` offline. Webhook mode for production is set with
+`TELEGRAM_WEBHOOK_URL` (Step 12).
+
 ## Evaluation gate (CI)
 
 Every pull request runs `uv run poe eval-gate`, which:

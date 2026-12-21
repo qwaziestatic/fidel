@@ -72,6 +72,18 @@ def llm_cache_dir() -> str | None:
     return os.environ.get("LLM_CACHE_DIR") or None
 
 
+PLACEHOLDER_PREFIX = "your-"  # .env.example placeholders look like your-api-key
+
+
+def optional_secret(name: str) -> str | None:
+    """A secret from the environment (.env), or None when it is unset or still the .env.example
+    placeholder. Never print or log the returned value."""
+    value = os.environ.get(name, "").strip()
+    if not value or value.startswith(PLACEHOLDER_PREFIX):
+        return None
+    return value
+
+
 def llm_api_key() -> str:
     """LLM_API_KEY from .env. Never print or log the returned value."""
     key = os.environ.get("LLM_API_KEY", "")

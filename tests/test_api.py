@@ -346,3 +346,56 @@ def test_config_from_env(monkeypatch):
     monkeypatch.setenv("ANSWER_PROMPT_VERSION", "9")
     with pytest.raises(SystemExit):
         ApiConfig.from_env()
+
+
+BOT_KEY = "bot-key-0123456789abcdef"
+
+
+def test_bot_key_skips_the_per_ip_limit(tmp_path):
+    cfg = ApiConfig(ask_per_minute=1, ask_per_hour=100, bot_api_key=BOT_KEY)
+    with make(tmp_path, config=cfg)[0] as app:
+        bot = [
+            app.post("/ask", json={"question": f"ጥያቄ {i}?"}, headers={"X-Bot-Api-Key": BOT_KEY})
+            for i in range(4)
+        ]
+        web = [app.post("/ask", json={"question": f"ድር {i}?"}) for i in range(2)]
+    assert [r.status_code for r in bot] == [200] * 4
+    assert [r.status_code for r in web] == [200, 429]  # the bot's requests did not count
+
+
+@pytest.mark.parametrize("configured", [BOT_KEY, None])
+def test_wrong_bot_key_is_refused(tmp_path, configured, capsys):
+    cfg = ApiConfig(ask_per_minute=100, ask_per_hour=100, bot_api_key=configured)
+    with make(tmp_path, config=cfg)[0] as app:
+        r = app.post("/ask", json={"question": "ጥያቄ?"}, headers={"X-Bot-Api-Key": "wrong-key"})
+        empty = app.post("/ask", json={"question": " "}, headers={"X-Bot-Api-Key": "wrong-key"})
+    assert r.status_code == 401 and r.json()["error"] == "invalid_bot_key"
+    assert empty.status_code == 401  # the key is checked before anything else
+
+
+def test_bot_key_is_compared_in_constant_time(monkeypatch):
+    from fidel.api import limits
+
+    calls = []
+    real = limits.hmac.compare_digest
+
+    def spy(a, b):
+        calls.append((a, b))
+        return real(a, b)
+
+    monkeypatch.setattr(limits.hmac, "compare_digest", spy)
+    assert limits.bot_key_matches(BOT_KEY, BOT_KEY)
+    assert not limits.bot_key_matches("ሀ" + BOT_KEY, BOT_KEY)  # non-ASCII does not raise
+    assert not limits.bot_key_matches("", BOT_KEY) and not limits.bot_key_matches(BOT_KEY, None)
+    assert calls == [
+        (BOT_KEY.encode(), BOT_KEY.encode()),
+        (("ሀ" + BOT_KEY).encode(), BOT_KEY.encode()),
+    ]
+
+
+def test_bot_key_from_env_and_kept_out_of_repr(monkeypatch):
+    monkeypatch.setenv("BOT_API_KEY", BOT_KEY)
+    cfg = ApiConfig.from_env()
+    assert cfg.bot_api_key == BOT_KEY and BOT_KEY not in repr(cfg)
+    monkeypatch.setenv("BOT_API_KEY", "your-bot-api-key")
+    assert ApiConfig.from_env().bot_api_key is None

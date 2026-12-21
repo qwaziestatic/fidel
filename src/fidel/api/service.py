@@ -13,6 +13,7 @@ from fidel.answer import DEFAULT_K, DEFAULT_MODE, DEFAULT_PROMPT_VERSION, PROMPT
 from fidel.api.limits import Network, parse_networks
 from fidel.llm import LLMClient
 from fidel.retrieval.search import Searcher
+from fidel.settings import optional_secret
 
 log = logging.getLogger("fidel.api")
 
@@ -37,6 +38,9 @@ class ApiConfig:
     trusted_proxies: list[Network] = field(default_factory=list)
     cache_size: int = 512
     llm_max_retries: int = 1  # the request timeout bounds the wait anyway
+    # BOT_API_KEY: requests that carry it (X-Bot-Api-Key) skip the per-IP limit; the bot
+    # limits each Telegram user itself. None: no request skips the limit. Kept out of repr.
+    bot_api_key: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_env(cls) -> ApiConfig:
@@ -50,6 +54,7 @@ class ApiConfig:
             ask_per_hour=_env_int("ASK_RATE_PER_HOUR", 60),
             trusted_proxies=parse_networks(os.environ.get("TRUSTED_PROXIES", "")),
             cache_size=_env_int("ASK_CACHE_SIZE", 512),
+            bot_api_key=optional_secret("BOT_API_KEY"),
         )
 
 

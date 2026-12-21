@@ -38,3 +38,12 @@ def test_migration_names_are_checked(tmp_path):
     (tmp_path / "init.sql").write_text("", encoding="utf-8")
     with pytest.raises(ValueError, match=r"001_init\.sql"):
         migration_files(tmp_path)
+
+
+def test_bot_migration_never_stores_raw_user_ids():
+    sql = (MIGRATIONS_DIR / "002_bot.sql").read_text(encoding="utf-8")
+    assert "CREATE TABLE bot_questions" in sql and "CREATE TABLE feedback" in sql
+    assert "user_hash" in sql and "UNIQUE (question_id, user_hash)" in sql
+    code = "\n".join(line.split("--")[0] for line in sql.splitlines()).lower()
+    for column in ("user_id", "username", "phone", "first_name", "chat_id"):
+        assert column not in code
