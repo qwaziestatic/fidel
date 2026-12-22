@@ -169,7 +169,10 @@ def quota_error():
     [(quota_error(), "quota"), (RuntimeError("boom"), "error"), (0.5, "timeout")],
 )
 def test_llm_trouble_still_returns_passages(tmp_path, reply, reason):
-    cfg = ApiConfig(ask_per_minute=100, ask_per_hour=1000, llm_timeout_s=0.1)
+    # A short timeout only where the timeout is the point: elsewhere a slow worker thread under
+    # load would turn the expected quota or error reason into "timeout".
+    timeout = {"llm_timeout_s": 0.1} if reason == "timeout" else {}
+    cfg = ApiConfig(ask_per_minute=100, ask_per_hour=1000, **timeout)
     with make(tmp_path, llm=FakeLLM(reply), config=cfg)[0] as app:
         r = app.post("/ask", json={"question": "ዓባይ ወንዝ የት ይነሳል?"})
     body = r.json()

@@ -38,10 +38,12 @@ bot = [
     "tzdata>=2024.1",
 ]
 dev = [
+    "matplotlib>=3.11.2",
     "poethepoet>=0.30",
     "pre-commit>=4.0",
     "pytest>=8.3",
     "ruff>=0.8",
+    "tiktoken>=0.14.0",
 ]
 
 # CPU-only PyTorch everywhere (laptop and CI): the default Linux wheel pulls ~2 GB of CUDA.
@@ -115,6 +117,10 @@ cmd = "python -m fidel.mcp"
 [tool.poe.tasks.mcp-smoke]
 help = "List the MCP tools and call each once against the running API (--transport stdio|http)"
 cmd = "python scripts/mcp_smoke.py"
+
+[tool.poe.tasks.token-cost]
+help = "Count FLORES+ Amharic vs English tokens per tokenizer; write results/tokens.{json,md,png}"
+cmd = "python scripts/token_cost.py"
 
 [tool.poe.tasks.draft-questions]
 help = "Sample 150 Wikipedia chunks and draft one Amharic question each with the LLM (cached)"
