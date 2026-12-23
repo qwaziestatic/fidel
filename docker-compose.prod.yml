@@ -1,0 +1,143 @@
+# Production: Caddy (HTTPS) in front of the API and the Telegram bot webhook, Postgres behind.
+# Runbook: deploy/README.md. On the VM this file sits in /opt/fidel next to .env (mode 600).
+#
+#   docker compose -f docker-compose.prod.yml config --quiet    # validate (never without --quiet:
+#                                                                # it prints every secret)
+#   docker compose -f docker-compose.prod.yml up -d
+#   docker compose -f docker-compose.prod.yml run --rm migrate  # apply new SQL migrations
+#
+# Only Caddy publishes ports (80, 443). Images are pulled from GHCR at a fixed release tag
+# (FIDEL_VERSION, e.g. v0.1.0), never "latest".
+
+name: fidel
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-api-image: &api-image ${FIDEL_IMAGE_PREFIX:?set FIDEL_IMAGE_PREFIX, e.g. ghcr.io/your-github-user}/fidel-api:${FIDEL_VERSION:?set FIDEL_VERSION to a release tag such as v0.1.0}
+
+# The settings file the services read (secrets included). On the VM: .env. Validation with
+# placeholders: FIDEL_ENV_FILE=deploy/env.prod.example (uv run poe prod-config).
+x-env-file: &env-file
+  - path: ${FIDEL_ENV_FILE:-.env}
+    required: true
+
+x-database-url: &database-url postgresql://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:?}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    mem_limit: 1g
+    logging: *logging
+
+  api:
+    image: *api-image
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: *env-file
+    environment:
+      DATABASE_URL: *database-url
+      # Caddy's fixed address on the edge network: only its X-Forwarded-For is trusted, so the
+      # per-IP limits see the real client address.
+      TRUSTED_PROXIES: 172.30.0.10
+      # Host header that /mcp accepts (Caddy passes the client's Host through unchanged).
+      MCP_ALLOWED_HOSTS: ${FIDEL_HOST:?set FIDEL_HOST to the VM's DNS name}
+    volumes:
+      # Copied from the laptop (deploy/README.md); never rebuilt on the VM.
+      - ./data/index:/app/data/index:ro
+      # Owned by uid 10001 (the image's user): LLM reply cache and the daily usage ledger.
+      - ./data/llm_cache:/app/data/llm_cache
+    networks: [edge, backend]
+    # The image's HEALTHCHECK (GET /health) decides "healthy".
+    mem_limit: 1536m
+    logging: *logging
+
+  bot:
+    image: ${FIDEL_IMAGE_PREFIX:?}/fidel-bot:${FIDEL_VERSION:?}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    env_file: *env-file
+    environment:
+      FIDEL_API_URL: http://api:8000
+      DATABASE_URL: *database-url
+      # Webhook mode: Telegram -> Caddy (443) -> bot:8443/telegram. The bot registers the
+      # webhook with Telegram (and its secret token) every time it starts.
+      TELEGRAM_WEBHOOK_URL: https://${FIDEL_HOST:?}/telegram
+      TELEGRAM_WEBHOOK_PORT: "8443"
+    volumes:
+      # /stats reads the API's usage ledger, read-only.
+      - ./data/llm_cache:/app/data/llm_cache:ro
+    networks: [edge, backend]
+    mem_limit: 256m
+    logging: *logging
+
+  caddy:
+    image: caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      FIDEL_HOST: ${FIDEL_HOST:?}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data  # certificates: keep this volume, or Let's Encrypt limits bite
+      - caddy_config:/config
+    networks:
+      edge:
+        ipv4_address: 172.30.0.10
+    mem_limit: 256m
+    logging: *logging
+
+  # One-off: apply the SQL migrations baked into the API image of FIDEL_VERSION.
+  #   docker compose -f docker-compose.prod.yml run --rm migrate
+  migrate:
+    image: *api-image
+    profiles: [tools]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: *env-file
+    environment:
+      DATABASE_URL: *database-url
+    command: ["python", "-m", "fidel.db.migrate"]
+    networks: [backend]
+    mem_limit: 512m
+    logging: *logging
+
+networks:
+  # Caddy, the API and the bot. Fixed subnet so Caddy's address (TRUSTED_PROXIES) is stable.
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  # The database: no route to the internet, reachable only by the API, the bot and migrate.
+  backend:
+    internal: true
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

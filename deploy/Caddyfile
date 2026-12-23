@@ -1,0 +1,36 @@
+# Caddy in front of Fidel (docker-compose.prod.yml). Automatic HTTPS (Let's Encrypt) for
+# FIDEL_HOST, e.g. fidel-demo.westeurope.cloudapp.azure.com; HTTP on port 80 redirects to HTTPS.
+#
+# Client IP: Caddy is the first hop, so it ignores any X-Forwarded-For a client sends and sets
+# X-Forwarded-For to the address the connection came from (reverse_proxy defaults). The API
+# trusts that header only from Caddy's fixed address (TRUSTED_PROXIES in the compose file).
+# The Host header is passed through unchanged, which /mcp checks against MCP_ALLOWED_HOSTS.
+#
+# No access log: the API keeps no client IPs, and neither does Caddy. Errors still go to
+# stderr (docker logs, rotated by the compose logging options).
+#
+# Validate: docker run --rm -e FIDEL_HOST=example.cloudapp.azure.com \
+#   -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9 \
+#   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+{$FIDEL_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	# Telegram webhook (python-telegram-bot serves it at /telegram and checks the
+	# X-Telegram-Bot-Api-Secret-Token header itself).
+	handle /telegram {
+		reverse_proxy bot:8443
+	}
+
+	# Everything else: web page, /health, /search, /ask, /docs and /mcp.
+	handle {
+		reverse_proxy api:8000
+	}
+}

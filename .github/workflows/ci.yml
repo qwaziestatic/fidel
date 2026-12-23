@@ -26,6 +26,30 @@ jobs:
       - name: Test
         run: uv run poe test
 
+  # Deployment files (Step 12): the production compose file with placeholder values (--quiet:
+  # without it, config prints every value), the Caddyfile, and the shell scripts.
+  deploy-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker-compose.prod.yml validates
+        env:
+          FIDEL_ENV_FILE: deploy/env.prod.example
+        run: docker compose -f docker-compose.prod.yml --env-file deploy/env.prod.example config --quiet
+
+      - name: Caddyfile validates
+        run: >-
+          docker run --rm -e FIDEL_HOST=fidel-ci.westeurope.cloudapp.azure.com
+          -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro"
+          caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+          caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+      - name: Shell scripts parse and pass shellcheck
+        run: |
+          for f in deploy/*.sh; do bash -n "$f"; done
+          shellcheck deploy/*.sh
+
   # Evaluation gate (Step 6): search quality on a fixed fixture must not drop. Pull requests
   # only. Passage embeddings are precomputed in tests/fixtures/eval/; queries are encoded live.
   eval:

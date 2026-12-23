@@ -3,8 +3,8 @@ name: Docker image
 # Builds the API image and checks it: CPU-only torch, the pinned model downloaded from the Hub
 # with its sha256 checked (docker/fetch_model.py), and an offline self-check of the container
 # with no network and no database (docker/check_image.py). Also builds the Telegram bot image
-# (no torch) and runs its offline self-check (docker/check_bot_image.py). Nothing is pushed:
-# publishing to a registry comes with the deploy runbook (Step 12).
+# (no torch) and runs its offline self-check (docker/check_bot_image.py). Nothing is pushed
+# here: release.yml pushes to GitHub Container Registry on version tags (deploy/README.md).
 
 on:
   workflow_dispatch:
@@ -13,6 +13,7 @@ on:
     paths:
       - Dockerfile
       - .dockerignore
+      - migrations/**
       - pyproject.toml
       - uv.lock
       - docker/**

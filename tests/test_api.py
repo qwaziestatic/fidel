@@ -116,6 +116,33 @@ def test_health_degraded_when_a_component_fails(tmp_path):
     assert llm.calls == 0
 
 
+def test_head_on_page_and_health_for_uptime_monitors(tmp_path):
+    with make(tmp_path)[0] as app:
+        page = app.head("/")
+        health = app.head("/health")
+        schema = app.get("/openapi.json").json()
+    assert page.status_code == 200 and page.content == b""
+    assert page.headers["content-type"].startswith("text/html")
+    assert health.status_code == 200 and health.content == b""
+    assert health.headers["content-type"] == "application/json"
+    assert set(schema["paths"]["/health"]) == {"get"}  # HEAD stays out of the schema
+
+
+def test_head_health_degraded_is_503(tmp_path):
+    def broken():
+        raise ConnectionError("db down")
+
+    client, _ = make(tmp_path, checks={"database": broken, "model": lambda: "x"})
+    with client as app:
+        r = app.head("/health")
+    assert r.status_code == 503 and r.content == b""
+
+
+def test_head_elsewhere_still_405(tmp_path):
+    with make(tmp_path)[0] as app:
+        assert app.head("/search?q=x").status_code == 405
+
+
 def test_search_returns_sources(tmp_path):
     with make(tmp_path)[0] as app:
         r = app.get("/search", params={"q": "ጣና ሐይቅ", "k": 3, "mode": "bm25"})

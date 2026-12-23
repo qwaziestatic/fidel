@@ -122,6 +122,19 @@ cmd = "python scripts/mcp_smoke.py"
 help = "Count FLORES+ Amharic vs English tokens per tokenizer; write results/tokens.{json,md,png}"
 cmd = "python scripts/token_cost.py"
 
+[tool.poe.tasks.prod-config]
+help = "Validate docker-compose.prod.yml with the placeholder values (quiet: prints no values)"
+cmd = "docker compose -f docker-compose.prod.yml --env-file deploy/env.prod.example config --quiet"
+env = { FIDEL_ENV_FILE = "deploy/env.prod.example" }
+
+[tool.poe.tasks.azure-prices]
+help = "Query the Azure Retail Prices API; write results/azure_prices.{json,md}"
+cmd = "python scripts/azure_prices.py"
+
+[tool.poe.tasks.deploy]
+help = "Deploy a release tag to the VM over SSH: uv run poe deploy v0.1.0 --host user@host"
+cmd = "python scripts/deploy.py"
+
 [tool.poe.tasks.draft-questions]
 help = "Sample 150 Wikipedia chunks and draft one Amharic question each with the LLM (cached)"
 cmd = "python scripts/draft_questions.py"

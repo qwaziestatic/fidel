@@ -2,6 +2,7 @@
 #
 #   docker compose build api      (or: docker build -t fidel-api .)
 #
+# In the image: migrations/ (applied with `python -m fidel.db.migrate`).
 # Not in the image: data/ (git-ignored). docker-compose.yml mounts the BM25 index read-only
 # and the LLM cache read-write; the database runs in its own container.
 
@@ -60,6 +61,9 @@ COPY --from=build /app/.venv /app/.venv
 COPY --from=build /app/src /app/src
 COPY --from=model --chown=app:app /models /models
 COPY docker/check_image.py /app/docker/check_image.py
+# The SQL migrations of this version, so an update applies exactly the schema its code expects:
+#   docker compose -f docker-compose.prod.yml run --rm migrate   (python -m fidel.db.migrate)
+COPY migrations /app/migrations
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     HF_HOME=/models \

@@ -1,0 +1,139 @@
+name: Release images
+
+# On a version tag (v1.2.3) only: lint and tests, then build both images, run their offline
+# self-checks and a migration test against a throwaway Postgres, and only then push them to
+# GitHub Container Registry as ghcr.io/<owner>/fidel-api:<tag> and fidel-bot:<tag>.
+# Never pushes "latest": production names an exact tag (deploy/README.md).
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Python and dependencies
+        run: uv sync
+
+      - name: Lint
+        run: uv run poe lint
+
+      - name: Test
+        run: uv run poe test
+
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write  # push to ghcr.io with GITHUB_TOKEN
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag and name the images
+        id: names
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag $GITHUB_REF_NAME is not vMAJOR.MINOR.PATCH" >&2
+            exit 1
+          fi
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"  # registry names are lowercase
+          echo "api=$prefix/fidel-api:$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          echo "bot=$prefix/fidel-bot:$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the API image (model from the Hugging Face Hub)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-contexts: hf_model=docker/no-local-model
+          tags: ${{ steps.names.outputs.api }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build the bot image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/bot.Dockerfile
+          tags: ${{ steps.names.outputs.bot }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=bot
+          cache-to: type=gha,mode=max,scope=bot
+
+      - name: Self-checks, offline (no network, no database)
+        run: |
+          docker run --rm --network none "${{ steps.names.outputs.api }}" python /app/docker/check_image.py
+          docker run --rm --network none "${{ steps.names.outputs.bot }}" python /app/docker/check_bot_image.py
+
+      - name: Migrations from the image apply to an empty database, then are a no-op
+        shell: bash
+        run: |
+          docker network create migrate-test
+          docker run -d --name pg --network migrate-test \
+            -e POSTGRES_USER=fidel -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=fidel \
+            pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
+          for i in $(seq 1 30); do
+            docker exec pg pg_isready -U fidel -d fidel && break
+            sleep 2
+          done
+          run() {
+            docker run --rm --network migrate-test \
+              -e DATABASE_URL=postgresql://fidel:ci@pg:5432/fidel \
+              "${{ steps.names.outputs.api }}" python -m fidel.db.migrate
+          }
+          run | tee first.txt
+          run | tee second.txt
+          grep -q "migration(s) applied" first.txt
+          grep -q "database is up to date" second.txt
+          docker rm -f pg
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push (only after every check above passed)
+        run: |
+          docker push "${{ steps.names.outputs.api }}"
+          docker push "${{ steps.names.outputs.bot }}"
+          {
+            echo "## Released ${GITHUB_REF_NAME}"
+            echo ""
+            echo "- ${{ steps.names.outputs.api }}"
+            echo "- ${{ steps.names.outputs.bot }}"
+            echo ""
+            echo "On the VM: \`bash deploy/update.sh ${GITHUB_REF_NAME}\` (deploy/README.md)."
+          } >> "$GITHUB_STEP_SUMMARY"

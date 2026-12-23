@@ -1,0 +1,548 @@
+{
+  "queried": "2026-12-22",
+  "commit": "1dde499",
+  "source": "https://prices.azure.com/api/retail/prices",
+  "hours_per_month": 730,
+  "rows": [
+    {
+      "region": "southafricanorth",
+      "size": "Standard_B2als_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0488,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 3.504,
+      "monthly_usd": {
+        "vm": 35.624,
+        "disk": 3.504,
+        "public_ip": 3.65,
+        "total": 42.778,
+        "deallocated": 7.154,
+        "months_per_100_usd": 2.3376501940249663
+      },
+      "meters": [
+        "a6d3346e-4eda-5f24-841a-44c839cb53c8",
+        "8f39d0a5-e422-4b14-90fe-69b1f1d673af",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "southafricanorth",
+      "size": "Standard_B2ls_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "Intel Xeon (Ice Lake or newer)",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bsv2-series",
+      "hourly_usd": {
+        "vm": 0.0543,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 3.504,
+      "monthly_usd": {
+        "vm": 39.639,
+        "disk": 3.504,
+        "public_ip": 3.65,
+        "total": 46.793,
+        "deallocated": 7.154,
+        "months_per_100_usd": 2.1370717842412326
+      },
+      "meters": [
+        "2921c74e-dc65-5926-b850-855f2196d195",
+        "8f39d0a5-e422-4b14-90fe-69b1f1d673af",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "southafricanorth",
+      "size": "Standard_B2s",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "B-series v1 (end of life, retirement announced)",
+      "baseline_cpu_pct": 20,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bv1-series",
+      "hourly_usd": {
+        "vm": 0.0542,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 3.504,
+      "monthly_usd": {
+        "vm": 39.565999999999995,
+        "disk": 3.504,
+        "public_ip": 3.65,
+        "total": 46.71999999999999,
+        "deallocated": 7.154,
+        "months_per_100_usd": 2.14041095890411
+      },
+      "meters": [
+        "3813bd1c-acc5-41b3-ab1d-a99e568cbe15",
+        "8f39d0a5-e422-4b14-90fe-69b1f1d673af",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "southafricanorth",
+      "size": "Standard_B2as_v2",
+      "vcpu": 2,
+      "memory_gib": 8,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 40,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0977,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 3.504,
+      "monthly_usd": {
+        "vm": 71.321,
+        "disk": 3.504,
+        "public_ip": 3.65,
+        "total": 78.47500000000001,
+        "deallocated": 7.154,
+        "months_per_100_usd": 1.2742911755336093
+      },
+      "meters": [
+        "21fbee96-7ff1-5104-a330-a0f3130b63ed",
+        "8f39d0a5-e422-4b14-90fe-69b1f1d673af",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "uaenorth",
+      "size": "Standard_B2als_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0451,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.88,
+      "monthly_usd": {
+        "vm": 32.923,
+        "disk": 2.88,
+        "public_ip": 3.65,
+        "total": 39.453,
+        "deallocated": 6.529999999999999,
+        "months_per_100_usd": 2.5346614959572147
+      },
+      "meters": [
+        "19666a46-5f8c-5bd2-b02b-1733727cdce5",
+        "5da7d180-6e95-445c-8f0d-a4d0383c4876",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "uaenorth",
+      "size": "Standard_B2ls_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "Intel Xeon (Ice Lake or newer)",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bsv2-series",
+      "hourly_usd": {
+        "vm": 0.0502,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.88,
+      "monthly_usd": {
+        "vm": 36.646,
+        "disk": 2.88,
+        "public_ip": 3.65,
+        "total": 43.176,
+        "deallocated": 6.529999999999999,
+        "months_per_100_usd": 2.316101537891421
+      },
+      "meters": [
+        "9aff4bfe-7765-50fe-a1a3-ae0320e1dd95",
+        "5da7d180-6e95-445c-8f0d-a4d0383c4876",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "uaenorth",
+      "size": "Standard_B2s",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "B-series v1 (end of life, retirement announced)",
+      "baseline_cpu_pct": 20,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bv1-series",
+      "hourly_usd": {
+        "vm": 0.0499,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.88,
+      "monthly_usd": {
+        "vm": 36.427,
+        "disk": 2.88,
+        "public_ip": 3.65,
+        "total": 42.957,
+        "deallocated": 6.529999999999999,
+        "months_per_100_usd": 2.3279093046534904
+      },
+      "meters": [
+        "ded30882-509f-489d-bb10-9a579a933bb4",
+        "5da7d180-6e95-445c-8f0d-a4d0383c4876",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "uaenorth",
+      "size": "Standard_B2as_v2",
+      "vcpu": 2,
+      "memory_gib": 8,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 40,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0903,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.88,
+      "monthly_usd": {
+        "vm": 65.919,
+        "disk": 2.88,
+        "public_ip": 3.65,
+        "total": 72.449,
+        "deallocated": 6.529999999999999,
+        "months_per_100_usd": 1.380281301329211
+      },
+      "meters": [
+        "6c56e09f-4f68-545d-ab4f-7dd746f85f82",
+        "5da7d180-6e95-445c-8f0d-a4d0383c4876",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "westeurope",
+      "size": "Standard_B2als_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0432,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 31.536,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 37.586,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.6605651040280955
+      },
+      "meters": [
+        "dd7252c1-9268-5100-8f92-6f861761f53a",
+        "775e5810-2052-4002-9e12-c157326e79ea",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "westeurope",
+      "size": "Standard_B2ls_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "Intel Xeon (Ice Lake or newer)",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bsv2-series",
+      "hourly_usd": {
+        "vm": 0.048,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 35.04,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 41.089999999999996,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.4336821611097594
+      },
+      "meters": [
+        "6ce2d815-aab1-523a-8df1-a415089b7adb",
+        "775e5810-2052-4002-9e12-c157326e79ea",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "westeurope",
+      "size": "Standard_B2s",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "B-series v1 (end of life, retirement announced)",
+      "baseline_cpu_pct": 20,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bv1-series",
+      "hourly_usd": {
+        "vm": 0.048,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 35.04,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 41.089999999999996,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.4336821611097594
+      },
+      "meters": [
+        "15a6938e-e86b-4b1b-9a76-7cce5581553a",
+        "775e5810-2052-4002-9e12-c157326e79ea",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "westeurope",
+      "size": "Standard_B2as_v2",
+      "vcpu": 2,
+      "memory_gib": 8,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 40,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0864,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 63.072,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 69.12200000000001,
+        "deallocated": 6.05,
+        "months_per_100_usd": 1.4467173982234307
+      },
+      "meters": [
+        "3a119482-88fc-5dbf-b2f7-fae7145659b4",
+        "775e5810-2052-4002-9e12-c157326e79ea",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "northeurope",
+      "size": "Standard_B2als_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0408,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 29.784000000000002,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 35.834,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.7906457554278057
+      },
+      "meters": [
+        "32b4887c-c43a-516a-9888-69bd0eee663f",
+        "49184cdb-3def-4075-a8a0-70996d7e57e5",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "northeurope",
+      "size": "Standard_B2ls_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "Intel Xeon (Ice Lake or newer)",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bsv2-series",
+      "hourly_usd": {
+        "vm": 0.0456,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 33.288000000000004,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 39.338,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.542071279678682
+      },
+      "meters": [
+        "85b0aa55-bd3b-5927-bee3-f72e234e74b3",
+        "49184cdb-3def-4075-a8a0-70996d7e57e5",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "northeurope",
+      "size": "Standard_B2s",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "B-series v1 (end of life, retirement announced)",
+      "baseline_cpu_pct": 20,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bv1-series",
+      "hourly_usd": {
+        "vm": 0.045,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 32.85,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 38.9,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.570694087403599
+      },
+      "meters": [
+        "b7ba8a82-6a5f-4334-9fdf-3f34e3e9fc80",
+        "49184cdb-3def-4075-a8a0-70996d7e57e5",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "northeurope",
+      "size": "Standard_B2as_v2",
+      "vcpu": 2,
+      "memory_gib": 8,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 40,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0816,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 59.568000000000005,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 65.61800000000001,
+        "deallocated": 6.05,
+        "months_per_100_usd": 1.523972080831479
+      },
+      "meters": [
+        "066e5a70-0091-5071-83f5-a76b64350844",
+        "49184cdb-3def-4075-a8a0-70996d7e57e5",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "eastus",
+      "size": "Standard_B2als_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0376,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 27.448,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 33.498,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.985252850916473
+      },
+      "meters": [
+        "99b2bb11-49bf-52b4-bcb7-d7c818cbb8c1",
+        "11ecb7d4-b18a-447a-bb0c-f057585fc701",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "eastus",
+      "size": "Standard_B2ls_v2",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "Intel Xeon (Ice Lake or newer)",
+      "baseline_cpu_pct": 30,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bsv2-series",
+      "hourly_usd": {
+        "vm": 0.0416,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 30.368,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 36.418,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.74589488714372
+      },
+      "meters": [
+        "afa87055-f53c-5348-b0c6-29b8befdc98f",
+        "11ecb7d4-b18a-447a-bb0c-f057585fc701",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "eastus",
+      "size": "Standard_B2s",
+      "vcpu": 2,
+      "memory_gib": 4,
+      "cpu": "B-series v1 (end of life, retirement announced)",
+      "baseline_cpu_pct": 20,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/bv1-series",
+      "hourly_usd": {
+        "vm": 0.0416,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 30.368,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 36.418,
+        "deallocated": 6.05,
+        "months_per_100_usd": 2.74589488714372
+      },
+      "meters": [
+        "2c57ed84-f939-4f5c-ba90-782349a367b8",
+        "11ecb7d4-b18a-447a-bb0c-f057585fc701",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    },
+    {
+      "region": "eastus",
+      "size": "Standard_B2as_v2",
+      "vcpu": 2,
+      "memory_gib": 8,
+      "cpu": "AMD EPYC 7763v",
+      "baseline_cpu_pct": 40,
+      "source": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/basv2-series",
+      "hourly_usd": {
+        "vm": 0.0752,
+        "public_ip": 0.005
+      },
+      "disk_monthly_usd": 2.4,
+      "monthly_usd": {
+        "vm": 54.896,
+        "disk": 2.4,
+        "public_ip": 3.65,
+        "total": 60.946,
+        "deallocated": 6.05,
+        "months_per_100_usd": 1.6407967709119549
+      },
+      "meters": [
+        "0e628888-8eea-5a94-a371-b33e6c716bb9",
+        "11ecb7d4-b18a-447a-bb0c-f057585fc701",
+        "9c150bf9-2bad-430e-a53c-c213804f49ef"
+      ]
+    }
+  ]
+}

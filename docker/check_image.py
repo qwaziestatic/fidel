@@ -4,7 +4,8 @@
 
 Checks that the container runs as a non-root user, has a CPU-only torch, is set to offline
 Hugging Face mode, loads the pinned embedding model from the image alone and encodes a
-sentence, and that the API app imports. Prints one line per check; exits non-zero on a failure.
+sentence, that the API app imports, and that the SQL migrations are in the image. Prints one
+line per check; exits non-zero on a failure.
 """
 
 from __future__ import annotations
@@ -49,6 +50,16 @@ def main() -> int:
     from fidel.api.app import create_app  # noqa: F401  (imports cleanly, no database needed)
 
     check("API imports", True, "fidel.api.app")
+
+    # Migrations ship in the image (python -m fidel.db.migrate reads /app/migrations).
+    from fidel.db.migrate import MIGRATIONS_DIR, migration_files
+
+    files = migration_files()
+    check(
+        "migrations bundled",
+        str(MIGRATIONS_DIR) == "/app/migrations" and len(files) >= 2,
+        f"{MIGRATIONS_DIR}: {', '.join(f.name for f in files)}",
+    )
     return 1 if failures else 0
 
 

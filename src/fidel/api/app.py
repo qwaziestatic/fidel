@@ -186,6 +186,11 @@ def create_app(
         body = {"status": "ok" if ok else "degraded", "checks": checks}
         return JSONResponse(body, status_code=200 if ok else 503)
 
+    # Uptime monitors often send HEAD. Same handlers, so HEAD gets the same status and headers
+    # (the server drops the body). Kept out of the schema: one operation per path there.
+    app.add_api_route("/", page, methods=["HEAD"], include_in_schema=False)
+    app.add_api_route("/health", health, methods=["HEAD"], include_in_schema=False)
+
     @app.get("/search", response_model=SearchResponse)
     async def search(
         request: Request,

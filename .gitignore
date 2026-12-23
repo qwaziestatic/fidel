@@ -11,6 +11,10 @@ data/evalset/*.tmp
 # Secrets
 .env
 
+# Deployment: database backups and the release log, on the VM only
+backups/
+deploy/releases.log
+
 # Python
 __pycache__/
 *.py[cod]
