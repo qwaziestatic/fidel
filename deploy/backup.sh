@@ -20,6 +20,8 @@ part="$out.part"
 trap 'rm -f "$part"' EXIT
 
 # The dump streams to the host over stdout, so the file belongs to the user running cron.
+# Single quotes on purpose: the variables expand inside the db container, not on the host.
+# shellcheck disable=SC2016
 $COMPOSE exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$part"
 # An unreadable or truncated dump fails here instead of replacing a good one.
 $COMPOSE exec -T db pg_restore --list < "$part" > /dev/null

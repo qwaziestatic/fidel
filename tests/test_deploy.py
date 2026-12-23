@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -223,6 +224,39 @@ def test_update_script_refuses_non_release_tags(tag, tmp_path):
     )
     assert run.returncode == 2 and "never latest" in run.stderr
     assert env_file.read_text() == "FIDEL_VERSION=v0.1.0\n"
+
+
+def test_shellcheck_pinned_to_one_version_in_ci_and_locally():
+    """The runner image's own shellcheck changes with the image; 0.11.0 and 0.12.0 disagree."""
+    pin = re.compile(r"shellcheck-py==(\d+\.\d+\.\d+\.\d+)")
+    poe = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    local = pin.findall(poe["tool"]["poe"]["tasks"]["shellcheck"]["cmd"])
+    workflows = {
+        path.name: path.read_text(encoding="utf-8")
+        for path in (ROOT / ".github" / "workflows").glob("*.yml")
+    }
+    in_ci = set(pin.findall(workflows["ci.yml"]))
+    assert len(local) == 1 and in_ci == set(local)
+    for name, text in workflows.items():  # no bare `shellcheck` from the runner image anywhere
+        for line in text.splitlines():
+            if re.search(r"(^|[\s;&|])shellcheck\s", line.split("#")[0]):
+                assert "uvx --from shellcheck-py==" in line, (name, line)
+
+
+def test_sc2016_disabled_only_where_single_quotes_expand_in_the_container():
+    """No global disable; each directive sits directly above an `sh -c '...$VAR...'` line."""
+    directive = "# shellcheck disable=SC2016"
+    found = 0
+    for script in sorted((ROOT / "deploy").glob("*.sh")):
+        lines = script.read_text(encoding="utf-8").splitlines()
+        assert not any("disable=SC2016" in line and line.strip() != directive for line in lines)
+        for i, line in enumerate(lines):
+            if line.strip() == directive:
+                found += 1
+                assert "inside the db container" in lines[i - 1], script.name  # the reason
+                assert re.search(r"sh -c '[^']*\$", lines[i + 1]), script.name
+    assert found == 2
+    assert not (ROOT / ".shellcheckrc").exists()
 
 
 def test_update_script_recreates_caddy_after_the_restart():

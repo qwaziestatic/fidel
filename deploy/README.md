@@ -684,7 +684,10 @@ Tested on the development laptop (Windows, Docker Desktop):
   `latest` and other non-release tags. `update.sh` against a fake `docker compose` (Git Bash):
   the calls run in order and end by recreating Caddy, and `docker compose --dry-run` accepts that
   recreate command with the production file. All four scripts pass `bash -n` and shellcheck
-  0.12.0.
+  0.12.0, the version pinned in ci.yml and in `uv run poe shellcheck` (shellcheck-py 0.12.0.1).
+  They also pass 0.11.0, including the Ubuntu 26.04 package (0.11.0-2) that the runner image
+  ships, which flags `sh -c '...'` after `$COMPOSE exec` (SC2016) where 0.12.0 does not; the two
+  intended single-quoted strings carry a `# shellcheck disable=SC2016` with the reason.
 - HEAD on `/` and `/health` over a real uvicorn server: same status and headers as GET, no body.
 - The PowerShell counts command of section 7.
 - The Caddyfile: `caddy validate` with the pinned Caddy 2.11.9 image says "Valid configuration",

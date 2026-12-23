@@ -34,6 +34,8 @@ trap 'echo "DROP DATABASE IF EXISTS $SCRATCH;" | psql_in postgres || true' EXIT
 $COMPOSE exec -T db sh -c \
     "pg_restore -U \"\$POSTGRES_USER\" -d '$SCRATCH' --no-owner --exit-on-error" < "$dump"
 
+# Single quotes on purpose: $POSTGRES_DB expands inside the db container, not on the host.
+# shellcheck disable=SC2016
 live_db=$($COMPOSE exec -T db sh -c 'printf %s "$POSTGRES_DB"')
 restored=$(psql_in "$SCRATCH" < deploy/counts.sql)
 live=$(psql_in "$live_db" < deploy/counts.sql)

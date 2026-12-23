@@ -45,10 +45,16 @@ jobs:
           caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
           caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
+      # Pinned (same version as `uv run poe shellcheck`): the runner image's own shellcheck
+      # changes with the image, and versions disagree (0.11.0 flags SC2016 after `sh -c` in
+      # `$COMPOSE exec db sh -c '...'`, 0.12.0 does not). tests/test_deploy.py keeps both in step.
+      - uses: astral-sh/setup-uv@v6
+
       - name: Shell scripts parse and pass shellcheck
         run: |
           for f in deploy/*.sh; do bash -n "$f"; done
-          shellcheck deploy/*.sh
+          uvx --from shellcheck-py==0.12.0.1 shellcheck --version
+          uvx --from shellcheck-py==0.12.0.1 shellcheck deploy/*.sh
 
   # Evaluation gate (Step 6): search quality on a fixed fixture must not drop. Pull requests
   # only. Passage embeddings are precomputed in tests/fixtures/eval/; queries are encoded live.

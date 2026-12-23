@@ -127,6 +127,10 @@ help = "Validate docker-compose.prod.yml with the placeholder values (quiet: pri
 cmd = "docker compose -f docker-compose.prod.yml --env-file deploy/env.prod.example config --quiet"
 env = { FIDEL_ENV_FILE = "deploy/env.prod.example" }
 
+[tool.poe.tasks.shellcheck]
+help = "shellcheck deploy/*.sh with the same pinned version as CI (ci.yml, deploy-config)"
+cmd = "uvx --from shellcheck-py==0.12.0.1 shellcheck deploy/*.sh"
+
 [tool.poe.tasks.azure-prices]
 help = "Query the Azure Retail Prices API; write results/azure_prices.{json,md}"
 cmd = "python scripts/azure_prices.py"
